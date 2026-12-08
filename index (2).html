@@ -1,0 +1,2155 @@
+<!DOCTYPE html>
+<html lang="id"><head><script data-bard-client-injected="true">(function(firebaseConfig, initialAuthToken, appId) {
+        window.__firebase_config = firebaseConfig;
+        window.__initial_auth_token = initialAuthToken;
+        window.__app_id = appId;
+            })("\n{\n  \"apiKey\": \"AIzaSyCqyCcs2R2e7AegGjvFAwG98wlamtbHvZY\",\n  \"authDomain\": \"bard-frontend.firebaseapp.com\",\n  \"projectId\": \"bard-frontend\",\n  \"storageBucket\": \"bard-frontend.firebasestorage.app\",\n  \"messagingSenderId\": \"175205271074\",\n  \"appId\": \"1:175205271074:web:2b7bd4d34d33bf38e6ec7b\"\n}\n","eyJhbGciOiJSUzI1NiIsImtpZCI6ImU1MzJlZTE3NDhmMzVlYzA5NDhjNzI4ODgzMWYwYjZmZTU3OThhZWIiLCJ0eXAiOiJKV1QifQ.eyJzdWIiOiJmaXJlYmFzZS1hZG1pbnNkay1mYnN2Y0BiYXJkLWZyb250ZW5kLmlhbS5nc2VydmljZWFjY291bnQuY29tIiwiYXVkIjoiaHR0cHM6Ly9pZGVudGl0eXRvb2xraXQuZ29vZ2xlYXBpcy5jb20vZ29vZ2xlLmlkZW50aXR5LmlkZW50aXR5dG9vbGtpdC52MS5JZGVudGl0eVRvb2xraXQiLCJ1aWQiOiIwMTYyMDY3NDMxMDYwMDkxMTkxNyIsImlzcyI6ImZpcmViYXNlLWFkbWluc2RrLWZic3ZjQGJhcmQtZnJvbnRlbmQuaWFtLmdzZXJ2aWNlYWNjb3VudC5jb20iLCJjbGFpbXMiOnsiYXBwSWQiOiJjXzRiMjMxYjU3MDZiYmVhN2VfaW5kZXguaHRtbC0yODEifSwiZXhwIjoxNzk2Njk5NDg1LCJpYXQiOjE3OTY2OTU4ODUsImFsZyI6IlJTMjU2In0.PuCL-a_ubxRmM5Tg2x-M43j2RzG_TKkScd9PAse-kgrXH96hkJWOSKM5Bap-69zVG19zXkmFHrYuUBQUci27DdBUJbwdFwJZoXuytjSeXZhpvSkmbskPxFnx31352EeNpLbEemOi16rGKgQ_FHv-1N5X2-tOd5GhEG906Hmn6TyJs_QmOGH9FfdTQQv-0d2sN8WVGRkjEi0a7rDFcC68FBWdTY8X8M9h2jzYQMTh2KsDYfOtg-amrm0wFO8yKM200JqVTuTDhWSu_CcsXfvQ69oI8vYdo_o10Upswl8TD_owoFa5vCJAOrjpV6gaWDBvz-S6Pu375OvnsV2kvpiFeQ","c_4b231b5706bbea7e_index.html-281")</script><script data-bard-client-injected="true">
+  document.addEventListener('input', (event) => {
+    if (event.target && (event.target.isContentEditable || event.target.hasAttribute('contenteditable'))) {
+      const clonedDoc = document.cloneNode(true);
+      const injectedScripts = clonedDoc.querySelectorAll('[data-bard-client-injected="true"]');
+      injectedScripts.forEach(el => el.remove());
+      window.parent.postMessage({
+        type: 'inlineEdit',
+        html: '<!DOCTYPE html>\n' + clonedDoc.documentElement.outerHTML
+      }, '*');
+    }
+  });
+</script><script data-bard-client-injected="true">(function(){'use strict';window.addEventListener("message",a=>{a.data&&a.data.type==="SUPPLEMENTAL_DATA_UPDATE"&&window.dispatchEvent(new CustomEvent("supplementaldataupdate",{detail:a.data.data}))});}).call(this);
+</script><script data-bard-client-injected="true">(function() {
+  const SCROLL_KEYS = new Set([
+    'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight',
+    ' ', 'Spacebar', 'PageUp', 'PageDown', 'Home', 'End',
+  ]);
+  const HORIZONTAL_KEYS = new Set(['ArrowLeft', 'ArrowRight']);
+
+  function isTextEntryTarget(target) {
+    if (!target) return false;
+    const tagName = target.tagName;
+    return tagName === 'INPUT' || tagName === 'TEXTAREA' ||
+        tagName === 'SELECT' || target.isContentEditable === true;
+  }
+
+  // An element absorbs the key only if it both overflows on the axis being
+  // scrolled and is configured to scroll on that axis. The cheap dimension
+  // test runs first because getComputedStyle forces a style recalc, and this
+  // runs on every keypress. Each axis is read from its own longhand: the
+  // 'overflow' shorthand serializes as two values when the axes differ, which
+  // is the common 'overflow-x: hidden; overflow-y: auto' pane.
+  function canScroll(node, horizontal) {
+    const overflows = horizontal ? node.scrollWidth > node.clientWidth
+                                 : node.scrollHeight > node.clientHeight;
+    if (!overflows) return false;
+    const style = window.getComputedStyle(node);
+    const overflow = horizontal ? style.overflowX : style.overflowY;
+    return overflow === 'auto' || overflow === 'scroll';
+  }
+
+  // Walks up from the event target so nested scrollers keep their behavior.
+  // <body> is included because pages that pin the root height make it the
+  // scroll container.
+  function hasScrollableAncestor(target, horizontal) {
+    let node = target;
+    while (node && node !== document.documentElement) {
+      if (canScroll(node, horizontal)) return true;
+      node = node.parentElement;
+    }
+    return false;
+  }
+
+  function rootCanScroll(horizontal) {
+    const scroller = document.scrollingElement || document.documentElement;
+    if (!scroller) return false;
+    // Tolerate a pixel of rounding so subpixel layouts do not look scrollable.
+    return horizontal ? scroller.scrollWidth > window.innerWidth + 1
+                      : scroller.scrollHeight > window.innerHeight + 1;
+  }
+
+  window.addEventListener('keydown', function(event) {
+    if (!SCROLL_KEYS.has(event.key)) return;
+    if (event.defaultPrevented) return;
+    // Alt and Meta turn arrows into browser history navigation, and Ctrl is
+    // reserved for shortcuts, so none of them are scroll intent.
+    if (event.altKey || event.metaKey || event.ctrlKey) return;
+
+    const target = event.target;
+    if (isTextEntryTarget(target)) return;
+
+    // Anything that can still absorb the scroll gets to keep it.
+    const horizontal = HORIZONTAL_KEYS.has(event.key);
+    if (rootCanScroll(horizontal)) return;
+    if (hasScrollableAncestor(target, horizontal)) return;
+
+    event.preventDefault();
+  }, {capture: true, passive: false});
+})();</script><script data-bard-client-injected="true">(function() {
+  // Ensure this script is executed only once
+  if (window.firebaseAuthBridgeScriptLoaded) {
+    return;
+  }
+  window.firebaseAuthBridgeScriptLoaded = true;
+
+  let nextTokenPromiseId = 0;
+
+  // Stores { resolve, reject } for ongoing token requests
+  const pendingTokenPromises = {};
+
+  // Listen for messages from the Host Application
+  window.addEventListener('message', function(event) {
+
+    const messageData = event.data;
+
+  if (messageData && messageData.type === 'RESOLVE_NEW_FIREBASE_TOKEN') {
+      const { success, token, error, promiseId } = messageData ?? {};
+      if (pendingTokenPromises[promiseId]) {
+        if (success) {
+          pendingTokenPromises[promiseId].resolve(token);
+        } else {
+          pendingTokenPromises[promiseId].reject(new Error(error || 'Token refresh failed from host.'));
+        }
+        delete pendingTokenPromises[promiseId];
+      }
+    }
+  });
+
+  // Expose a function for the Generated App to request a new Firebase token
+  window.requestNewFirebaseToken = function() {
+    const currentPromiseId = nextTokenPromiseId++;
+    const promise = new Promise((resolve, reject) => {
+      pendingTokenPromises[currentPromiseId] = { resolve, reject };
+    });
+    if (window.parent && window.parent !== window) {
+      window.parent.postMessage({
+        type: 'REQUEST_NEW_FIREBASE_TOKEN',
+        promiseId: currentPromiseId
+      }, '*');
+    } else {
+      pendingTokenPromises[currentPromiseId].reject(new Error('No parent window to request token from.'));
+      delete pendingTokenPromises[currentPromiseId];
+    }
+    return promise;
+  };
+})();</script><script data-bard-client-injected="true">
+let realOriginalGetUserMedia = null;
+if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+  realOriginalGetUserMedia = navigator.mediaDevices.getUserMedia.bind(navigator.mediaDevices);
+}
+
+(function() {
+  if (navigator.mediaDevices && navigator.mediaDevices.__proto__) {
+    try {
+      Object.defineProperty(navigator.mediaDevices.__proto__, 'getUserMedia', {
+        get: function() {
+          return undefined; // Or throw an error
+        },
+        configurable: false
+      });
+    } catch (error) {
+      console.error("Error defining prototype getter:", error);
+    }
+  }
+})();
+
+(function() {
+  const pendingMediaResolvers = {};
+  let nextMediaPromiseId = 0;
+
+  function requestMediaPermissions(constraints) {
+    const mediaPromiseId = nextMediaPromiseId++;
+    const promise = new Promise((resolve, reject) => {
+      pendingMediaResolvers[mediaPromiseId] = (granted) => {
+        delete pendingMediaResolvers[mediaPromiseId];
+        resolve(granted);
+      };
+    });
+
+    window.parent.postMessage({
+      type: 'requestMediaPermission',
+      constraints: constraints,
+      promiseId: mediaPromiseId,
+    }, '*');
+
+    return promise;
+  }
+
+  let originalGetUserMedia = realOriginalGetUserMedia;
+
+  function interceptGetUserMedia() {
+    if (navigator.mediaDevices) {
+      Object.defineProperty(navigator.mediaDevices, 'getUserMedia', {
+        value: function(constraints) {
+          return requestMediaPermissions(constraints).then((granted) => {
+            if (granted) {
+              if (originalGetUserMedia) {
+                return originalGetUserMedia(constraints);
+              } else {
+                throw new Error("Original getUserMedia not available.");
+              }
+            } else {
+              throw new DOMException('Permission denied', 'NotAllowedError');
+            }
+          });
+        },
+        writable: false,
+        configurable: false
+      });
+    }
+  }
+
+  interceptGetUserMedia();
+
+  const observer = new MutationObserver(function(mutationsList, observer) {
+    for (const mutation of mutationsList) {
+      if (mutation.type === 'reconfigured' && mutation.name === 'getUserMedia' && mutation.object === navigator.mediaDevices) {
+        interceptGetUserMedia();
+      } else if (mutation.type === 'attributes' && mutation.attributeName === 'getUserMedia' && mutation.target === navigator.mediaDevices) {
+        interceptGetUserMedia();
+      } else if (mutation.type === 'childList' && mutation.addedNodes) {
+        mutation.addedNodes.forEach(node => {
+          if (node === navigator.mediaDevices) {
+            interceptGetUserMedia();
+          }
+        });
+      }
+    }
+  });
+
+  function interceptSpeechRecognition() {
+    if (!window.SpeechRecognition && !window.webkitSpeechRecognition) {
+      return;
+    }
+
+    const OriginalSpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+
+    const SpeechRecognitionWrapper = function(...args) {
+      const recognizer = new OriginalSpeechRecognition(...args);
+      const originalStart = recognizer.start.bind(recognizer);
+
+      recognizer.start = function() {
+        requestMediaPermissions({ audio: true }).then(granted => {
+          if (granted) {
+            originalStart();
+          } else {
+            const errorEvent = new SpeechRecognitionErrorEvent('error');
+            errorEvent.error = 'not-allowed'; // This is the standard error for permission denial.
+            recognizer.dispatchEvent(errorEvent);
+          }
+        });
+      };
+
+      return recognizer;
+    };
+
+    SpeechRecognitionWrapper.prototype = OriginalSpeechRecognition.prototype;
+    SpeechRecognitionWrapper.prototype.constructor = SpeechRecognitionWrapper;
+
+    if (window.SpeechRecognition) {
+      window.SpeechRecognition = SpeechRecognitionWrapper;
+    }
+    if (window.webkitSpeechRecognition) {
+      window.webkitSpeechRecognition = SpeechRecognitionWrapper;
+    }
+  }
+
+  interceptSpeechRecognition();
+
+  window.addEventListener('message', function(event) {
+    if (event.data) {
+      if (event.data.type === 'resolveMediaPermission') {
+        const { promiseId, granted } = event.data;
+        if (pendingMediaResolvers[promiseId]) {
+          pendingMediaResolvers[promiseId](granted);
+        }
+      }
+    }
+  });
+
+})();</script><script ws-interception-config="{&quot;parentOrigin&quot;:&quot;https://gemini.google.com&quot;,&quot;proxiedDomains&quot;:[]}" data-bard-client-injected="true">(function(){'use strict';var u=typeof Object.defineProperties=="function"?Object.defineProperty:function(b,d,e){if(b==Array.prototype||b==Object.prototype)return b;b[d]=e.value;return b};function v(b){b=["object"==typeof globalThis&&globalThis,b,"object"==typeof window&&window,"object"==typeof self&&self,"object"==typeof global&&global];for(var d=0;d<b.length;++d){var e=b[d];if(e&&e.Math==Math)return e}throw Error("Cannot find global object");}var w=v(this);
+function y(b,d){if(d)a:{var e=w;b=b.split(".");for(var h=0;h<b.length-1;h++){var k=b[h];if(!(k in e))break a;e=e[k]}b=b[b.length-1];h=e[b];d=d(h);d!=h&&d!=null&&u(e,b,{configurable:!0,writable:!0,value:d})}}function z(b){function d(h){return b.next(h)}function e(h){return b.throw(h)}return new Promise(function(h,k){function m(n){n.done?h(n.value):Promise.resolve(n.value).then(d,e).then(m,k)}m(b.next())})}y("globalThis",function(b){return b||w});/*
+
+ Copyright The Closure Library Authors.
+ SPDX-License-Identifier: Apache-2.0
+*/
+function A(b,d){function e(){}e.prototype=d.prototype;b.i=d.prototype;b.prototype=new e;b.prototype.constructor=b;b.h=function(h,k,m){for(var n=Array(arguments.length-2),p=2;p<arguments.length;p++)n[p-2]=arguments[p];return d.prototype[k].apply(h,n)}};function B(b,d,e="*"){function h(a){if(typeof a==="string")return F.encode(a).buffer;if(a instanceof ArrayBuffer)return a.slice(0);if(ArrayBuffer.isView(a))return a.buffer.slice(a.byteOffset,a.byteOffset+a.byteLength);throw Error("Invalid data type");}function k(a){a=h(a);var f={type:"send",data:new Uint8Array(a)},g;(g=r)==null||g.postMessage(f,[a])}function m(){if(!r)throw Error("Data port not captured yet.");r.onmessage=a=>{if(a.data.type==="message"){a=new MessageEvent("message",{data:G.decode(a.data.data)});
+let f;(f=c.onmessage)==null||f.call(c,a);c.dispatchEvent(a)}}}function n(){if(!t)throw Error("Control port not captured yet.");t.onmessage=a=>{switch(a.data.type){case "open":l=1;var f=new Event("open"),g;(g=c.onopen)==null||g.call(c,f);c.dispatchEvent(f);q.forEach(H=>{k(H)});q=[];break;case "close":g=a.data;l=3;g=new CloseEvent("close",{code:g.code,reason:g.reason,wasClean:g.wasClean});(f=c.onclose)==null||f.call(c,g);c.dispatchEvent(g);break;case "error":l=3;f=new Event("error");let x;(x=c.onerror)==
+null||x.call(c,f);c.dispatchEvent(f)}}}function p(a){return z(function*(){var f=new MessageChannel;t=f.port1;var g=new MessageChannel;r=g.port1;n();m();window.parent.postMessage({type:"websocket_open",portOrdering:["control","data"],url:b,protocols:a||[],connectionId:I},e,[f.port2,g.port2])}())}var c=Reflect.construct(EventTarget,[],new.target);c.CONNECTING=0;c.OPEN=1;c.CLOSING=2;c.CLOSED=3;c.url=b;c.binaryType="arraybuffer";c.protocol="";c.extensions="";var l=0,t=null,r=null,q=[],F=new TextEncoder,
+G=new TextDecoder;c.onopen=null;c.onmessage=null;c.onclose=null;c.onerror=null;Object.defineProperty(c,"readyState",{get:()=>l,enumerable:!0,configurable:!0});Object.defineProperty(c,"bufferedAmount",{get:()=>{var a=0;q.forEach(f=>{a+=typeof f==="string"?f.length:f.byteLength});return a},enumerable:!0,configurable:!0});var I=function(){var a;return((a=globalThis.crypto)==null?0:a.randomUUID)?globalThis.crypto.randomUUID():"xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g,f=>{var g=Math.random()*
+16|0;return(f==="x"?g:g&3|8).toString(16)})}();c.send=a=>{if(l===1)a instanceof Blob?a.arrayBuffer().then(f=>{k(f)}):k(a);else if(l===0)if(typeof a==="string")q.push(a);else if(a instanceof ArrayBuffer||ArrayBuffer.isView(a))q.push(h(a));else throw Error("Sending Blob is not supported before the connection is open.");else console.debug("WebSocket send called in CLOSING or CLOSED state; ignored.")};c.close=(a=1E3,f="")=>{if(l!==2&&l!==3){l=2;a={type:"close",code:a,reason:f,wasClean:a===1E3};var g;
+(g=t)==null||g.postMessage(a)}};Promise.resolve().then(()=>p(d));return c}A(B,EventTarget);var C=document.currentScript,D=C==null?void 0:C.getAttribute("ws-interception-config");if(!D)throw Error("WebSocket Interceptor: Missing ws-interception-config attribute in the script tag.");var E=JSON.parse(D);if(!E.parentOrigin||typeof E.parentOrigin!=="string")throw Error("WebSocket Interceptor: Invalid parentOrigin in ws-interception-config");
+(function(b){var d=Object.getOwnPropertyDescriptor(window,"WebSocket");if(!d||d.writable||d.configurable)d=Object.assign(function(e,h){try{let k=(new URL(e)).hostname;if(b.proxiedDomains.some(m=>k===m||k.endsWith(`.${m}`)))return new B(e,h,b.parentOrigin)}catch(k){throw window.parent.postMessage({type:"websocket_blocked",url:e,reason:"blocked_invalid_url"},b.parentOrigin),new DOMException(`WebSocket connection to '${e}' is not allowed in Canvas.`,"SecurityError");}window.parent.postMessage({type:"websocket_blocked",
+url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMException(`WebSocket connection to '${e}' is not allowed in Canvas.`,"SecurityError");},{CONNECTING:0,OPEN:1,CLOSING:2,CLOSED:3}),Object.defineProperty(window,"WebSocket",{value:d,writable:!1,configurable:!1})})({proxiedDomains:E.proxiedDomains||[],parentOrigin:E.parentOrigin});}).call(this);
+</script><script data-bard-client-injected="true">((function(modelInformation) {
+  const originalFetch = window.fetch;
+  // TODO: b/421908508 - Move these out of the script and match all generative AI model calls.
+  let googleLlmBaseApiUrls = [
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.textModelName + ':streamGenerateContent',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.textModelName + ':generateContent',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.imageModelName + ':predict',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.imageModelName + ':predictLongRunning',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.imageEditModelName + ':generateContent',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.imageTransformModelName + ':generateContent',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.videoModelName + ':predict',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.videoModelName + ':predictLongRunning',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.ttsModelName + ':generateContent',
+  ];
+  modelInformation.deprecatedTextModelNames.forEach((modelName) => {
+    googleLlmBaseApiUrls.push(
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':streamGenerateContent',
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':generateContent',
+    );
+  });
+  modelInformation.deprecatedImageModelNames.forEach((modelName) => {
+    googleLlmBaseApiUrls.push(
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':predict',
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':predictLongRunning',
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':generateContent',
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':streamGenerateContent',
+    );
+  });
+  modelInformation.deprecatedGenerateImageModelNames.forEach((modelName) => {
+    googleLlmBaseApiUrls.push(
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':generateContent',
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':streamGenerateContent',
+    );
+  });
+  modelInformation.deprecatedImageTransformModelNames.forEach((modelName) => {
+    googleLlmBaseApiUrls.push(
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':generateContent',
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':streamGenerateContent',
+    );
+  });
+
+  const pendingFetchResolvers = {};
+  let nextPromiseId = 0;
+
+  function handleStringInput(input, optionsArgument) {
+    const actualUrl = input;
+    const fetchCallArgs = [actualUrl, optionsArgument];
+    const effectiveOptions = optionsArgument || {};
+    const bodyForApiKeyCheck = effectiveOptions.body;
+    const bodyForPostMessage = effectiveOptions.body;
+    return { actualUrl, fetchCallArgs, effectiveOptions, bodyForApiKeyCheck, bodyForPostMessage };
+  }
+
+  function handleRequestInput(input, optionsArgument) {
+    const actualUrl = input.url;
+    const fetchCallArgs = [input, optionsArgument];
+    const effectiveOptions = { method: input.method, headers: new Headers(input.headers) };
+    let bodyForApiKeyCheck;
+    let bodyForPostMessage;
+
+    if (optionsArgument) {
+      if (optionsArgument.method) effectiveOptions.method = optionsArgument.method;
+      if (optionsArgument.headers) effectiveOptions.headers = new Headers(optionsArgument.headers);
+      if ('body' in optionsArgument) {
+        bodyForApiKeyCheck = optionsArgument.body;
+        bodyForPostMessage = optionsArgument.body;
+      } else {
+        bodyForApiKeyCheck = undefined;
+        bodyForPostMessage = input.body;
+      }
+    } else {
+      bodyForApiKeyCheck = undefined;
+      bodyForPostMessage = input.body;
+    }
+    return { actualUrl, fetchCallArgs, effectiveOptions, bodyForApiKeyCheck, bodyForPostMessage };
+  }
+
+  window.fetch = function(input, optionsArgument) {
+    let actualUrl;
+    let fetchCallArgs;
+    let effectiveOptions = {};
+    let bodyForApiKeyCheck;
+    let bodyForPostMessage;
+
+    if (typeof input === 'string') {
+      ({actualUrl, fetchCallArgs, effectiveOptions, bodyForApiKeyCheck, bodyForPostMessage} = handleStringInput(input, optionsArgument));
+    } else if (input instanceof Request) {
+      ({actualUrl, fetchCallArgs, effectiveOptions, bodyForApiKeyCheck, bodyForPostMessage} = handleRequestInput(input, optionsArgument));
+    } else {
+      return originalFetch.apply(window, [input, optionsArgument]);
+    }
+
+    effectiveOptions.method = effectiveOptions.method || 'GET';
+    if (!effectiveOptions.headers) {
+      effectiveOptions.headers = new Headers();
+    }
+
+
+    if (typeof actualUrl === 'string' && googleLlmBaseApiUrls.some((url) => actualUrl.startsWith(url))) {
+      let apiKeyIsNull = true;
+
+      const regex = new RegExp("models/([^:]+)");
+      const modelNameMatch = actualUrl.match(regex);
+      const modelName = modelNameMatch ? modelNameMatch[1] : 'unspecified';
+
+
+      try {
+        const urlObject = new URL(actualUrl);  // Use URL object for robust parsing
+        const apiKeyParam = urlObject.searchParams.get('key');
+        if (apiKeyParam) {
+          apiKeyIsNull = false;
+        }
+      } catch (e) {
+        // Continue checks even if URL parsing fails
+      }
+
+      if (apiKeyIsNull && effectiveOptions.headers) {
+        const h = new Headers(effectiveOptions.headers);
+        const apiKeyHeaderValue = h.get('X-API-Key') || h.get('x-api-key');
+        if (apiKeyHeaderValue) {
+          apiKeyIsNull = false;
+          return originalFetch.apply(window, fetchCallArgs);
+        }
+      }
+
+      if (apiKeyIsNull && effectiveOptions.method && ['POST', 'PUT', 'PATCH'].includes(effectiveOptions.method.toUpperCase()) && typeof bodyForApiKeyCheck === 'string') {
+        try {
+          const bodyData = JSON.parse(bodyForApiKeyCheck);
+          if (bodyData && bodyData.apiKey) {
+            apiKeyIsNull = false;
+            return originalFetch.apply(window, fetchCallArgs);
+          }
+        } catch (e) {
+          // Ignore JSON parsing errors
+        }
+      }
+
+      if(apiKeyIsNull) {
+        const promiseId = nextPromiseId++;
+        const promise = new Promise((resolve) => {
+          pendingFetchResolvers[promiseId] = (resolvedResponse) => {
+            delete pendingFetchResolvers[promiseId];
+            resolve(resolvedResponse);
+          };
+        });
+
+        let serializedBodyForPostMessage;
+        if (typeof bodyForPostMessage === 'string' || bodyForPostMessage == null) {
+            serializedBodyForPostMessage = bodyForPostMessage;
+        } else if (bodyForPostMessage instanceof ReadableStream) {
+            serializedBodyForPostMessage = null;
+        } else {
+            try {
+                serializedBodyForPostMessage = JSON.stringify(bodyForPostMessage);
+            } catch (e) {
+                serializedBodyForPostMessage = null;
+            }
+        }
+
+        const messageOptions = {
+            method: effectiveOptions.method,
+            headers: Object.fromEntries(new Headers(effectiveOptions.headers).entries()),
+            body: serializedBodyForPostMessage
+        };
+
+        window.parent.postMessage({
+          type: 'requestFetch',
+          url: actualUrl,
+          modelName: modelName,
+          options: messageOptions,
+          promiseId: promiseId,
+        }, '*');
+
+        return promise;
+      }
+      return originalFetch.apply(window, fetchCallArgs);
+    }
+    return originalFetch.apply(window, fetchCallArgs);
+  };
+
+  window.addEventListener('message', function(event) {
+    if (event.data && event.data.type === 'resolveFetch') {
+      const { promiseId, response } = event.data;
+      if (pendingFetchResolvers[promiseId]) {
+        try {
+          const reconstructedResponse = new Response(response.body, {
+            status: response.status,
+            statusText: response.statusText,
+            headers: new Headers(response.headers),
+          });
+          pendingFetchResolvers[promiseId](reconstructedResponse);
+        } catch (error) {
+          pendingFetchResolvers[promiseId](new Response(null, { status: 500, statusText: "Interceptor Response Reconstruction Error" }));
+        }
+      }
+    }
+  });
+
+}))({"textModelName":"gemini-3-flash-preview","imageModelName":"imagen-4.0-generate-001","imageEditModelName":"gemini-3.1-flash-image","imageTransformModelName":"gemini-3-pro-image","videoModelName":"veo-2.0-generate-001","ttsModelName":"gemini-2.5-flash-preview-tts","deprecatedTextModelNames":["gemini-2.0-flash","gemini-2.5-flash","gemini-2.5-flash-preview-04-17","gemini-2.5-flash-preview-05-20","gemini-2.5-flash-preview-09-2025"],"deprecatedImageModelNames":["imagen-3.0-generate-001","imagen-3.0-generate-002"],"deprecatedGenerateImageModelNames":["gemini-2.5-flash-image-preview","gemini-2.5-flash-image","gemini-3.1-flash-image-preview"],"deprecatedImageTransformModelNames":["gemini-3-pro-image-preview-11-2025"]})</script><script data-bard-client-injected="true">(function() {
+  const OVERLAY_SELECTOR =
+    'dialog[open], [role="dialog"], [role="alertdialog"], [role="menu"], [role="listbox"], [role="combobox"]';
+
+  function isVisibleOverlay(element) {
+    if (element.closest('[hidden], [aria-hidden="true"], [inert]')) {
+      return false;
+    }
+    if (window.getComputedStyle(element).visibility === 'hidden') {
+      return false;
+    }
+    for (let cur = element; cur; cur = cur.parentElement) {
+      if (window.getComputedStyle(cur).display === 'none') {
+        return false;
+      }
+    }
+    return true;
+  }
+
+  function hasOpenOverlay() {
+    const candidates = document.querySelectorAll(OVERLAY_SELECTOR);
+    for (let i = 0; i < candidates.length; i++) {
+      if (isVisibleOverlay(candidates[i])) {
+        return true;
+      }
+    }
+    try {
+      if (document.querySelector('[popover]:popover-open')) {
+        return true;
+      }
+    } catch (e) {
+      // Ignore engines that do not support :popover-open.
+    }
+    return false;
+  }
+
+  function isNonEmptySearchInput(target) {
+    return (
+      Boolean(target) &&
+      target.tagName === 'INPUT' &&
+      typeof target.type === 'string' &&
+      target.type.toLowerCase() === 'search' &&
+      typeof target.value === 'string' &&
+      target.value.length > 0
+    );
+  }
+
+  function shouldIgnoreEscape(event) {
+    return (
+      event.key !== 'Escape' ||
+      event.altKey ||
+      event.ctrlKey ||
+      event.metaKey ||
+      event.shiftKey ||
+      event.isComposing ||
+      event.repeat ||
+      event.keyCode === 229 ||
+      isNonEmptySearchInput(event.target)
+    );
+  }
+
+  let shouldIgnoreCaptureState = false;
+
+  window.addEventListener(
+    'keydown',
+    function(event) {
+      if (event.key === 'Escape') {
+        shouldIgnoreCaptureState =
+          hasOpenOverlay() || isNonEmptySearchInput(event.target);
+      }
+    },
+    {capture: true},
+  );
+
+  window.addEventListener('keydown', function(event) {
+    if (
+      shouldIgnoreEscape(event) ||
+      event.defaultPrevented ||
+      shouldIgnoreCaptureState
+    ) {
+      return;
+    }
+    const wasBlockedOnCapture = shouldIgnoreCaptureState;
+    queueMicrotask(function() {
+      if (event.defaultPrevented || wasBlockedOnCapture) {
+        return;
+      }
+      if (window.parent && window.parent !== window) {
+        window.parent.postMessage({'type': 'escapeKey'}, '*');
+      }
+    });
+  });
+})();</script><script data-bard-client-injected="true">(function() {
+  function normalizeSlug(str) {
+    try {
+      return str
+        .trim()
+        .toLowerCase()
+        .replace(/[^p{L}p{N}s_-]/gu, '')
+        .replace(/s+/g, '-');
+    } catch (e) {
+      return str
+        .trim()
+        .toLowerCase()
+        .replace(/[^a-z0-9s_-]/g, '')
+        .replace(/s+/g, '-');
+    }
+  }
+
+  function findTargetElement(hash) {
+    if (!hash || hash === '#') {
+      return null;
+    }
+    const rawId = hash.startsWith('#') ? hash.slice(1) : hash;
+    let decodedId = rawId;
+    try {
+      decodedId = decodeURIComponent(rawId);
+    } catch (e) {
+      // Ignore URI malformed errors.
+    }
+
+    // 1. Direct ID match (raw and decoded).
+    let target = document.getElementById(rawId) || document.getElementById(decodedId);
+    if (target) {
+      return target;
+    }
+
+    // 2. Name attribute match (<a name="...">).
+    try {
+      if (typeof CSS !== 'undefined' && CSS.escape) {
+        target =
+          document.querySelector('[name="' + CSS.escape(rawId) + '"]') ||
+          document.querySelector('[name="' + CSS.escape(decodedId) + '"]');
+      } else {
+        const namedElements = document.getElementsByName(rawId);
+        if (namedElements && namedElements.length > 0) {
+          return namedElements[0];
+        }
+      }
+    } catch (e) {
+      // Ignore querySelector syntax errors.
+    }
+    if (target) {
+      return target;
+    }
+
+    // 3. Match heading text by slug (for Markdown TOCs where headings lack explicit IDs).
+    const targetSlug = normalizeSlug(decodedId);
+    if (targetSlug) {
+      for (const heading of document.querySelectorAll('h1, h2, h3, h4, h5, h6')) {
+        if (normalizeSlug(heading.textContent || '') === targetSlug) {
+          return heading;
+        }
+      }
+    }
+
+    return null;
+  }
+
+  document.addEventListener('click', function(event) {
+    const target = event.target;
+    const anchor = target && typeof target.closest === 'function' ? target.closest('a') : null;
+    if (!anchor) {
+      return;
+    }
+
+    const href = anchor.getAttribute('href');
+    if (
+      !href ||
+      href.trim().toLowerCase().startsWith('javascript:') ||
+      anchor.hasAttribute('download')
+    ) {
+      return;
+    }
+
+    // Check if the link is an in-page hash / anchor link.
+    if (href.startsWith('#')) {
+      event.preventDefault();
+      const targetElement = findTargetElement(href);
+      if (targetElement) {
+        targetElement.scrollIntoView({behavior: 'smooth', block: 'start'});
+      }
+      return;
+    }
+
+    // Check if the URL has the same origin/pathname but with a hash.
+    try {
+      const url = new URL(anchor.href, window.location.href);
+      if (
+        url.hash &&
+        url.origin === window.location.origin &&
+        url.pathname === window.location.pathname
+      ) {
+        event.preventDefault();
+        const targetElement = findTargetElement(url.hash);
+        if (targetElement) {
+          targetElement.scrollIntoView({behavior: 'smooth', block: 'start'});
+        }
+        return;
+      }
+    } catch (e) {
+      // Fall through if URL parsing fails.
+    }
+
+    // For all external or full navigation links, prevent iframe-level navigation
+    // (which breaks in AGSA WebView or sandboxed iframes) and ensure they open
+    // safely in a new tab/window.
+    if (anchor.target !== '_blank') {
+      event.preventDefault();
+      window.open(anchor.href, '_blank', 'noopener,noreferrer');
+    }
+  }, {capture: true});
+})();</script><script data-bard-client-injected="true">(function(){'use strict';function a(){window.parent.postMessage({type:"interaction"},"*")}window.addEventListener("click",a,{capture:!0,passive:!0});window.addEventListener("touchstart",a,{capture:!0,passive:!0});window.addEventListener("keydown",a,{capture:!0,passive:!0});}).call(this);
+</script><script data-bard-client-injected="true">(function() {
+  const originalConsoleLog = console.log;
+  const originalConsoleError = console.error;
+
+    /**
+   * Normalizes an error event or a promise rejection reason into a structured error object.
+   * @param {*} errorEventOrReason The error object or reason.
+   * @return {object} Structured error data { message, name, stack }.
+   */
+  function getErrorObject(errorEventOrReason) {
+    if (errorEventOrReason instanceof Error) {
+      return {
+        message: errorEventOrReason.message,
+        name: errorEventOrReason.name,
+        stack: errorEventOrReason.stack,
+      };
+    }
+    // Fallback for non-Error objects.
+    try {
+      return {
+        message: JSON.stringify(errorEventOrReason),
+        name: 'UnknownErrorType',
+        stack: null,
+      };
+    } catch (e) {
+      return {
+        message: String(errorEventOrReason),
+        name: 'UnknownErrorTypeNonStringifiable',
+        stack: null,
+      };
+    }
+  }
+
+  /**
+   * Converts an array of arguments (from log/error) into a single string.
+   * Handles Error objects specially to include their message and stack.
+   * @param {Array<*>} args - Arguments passed to console methods.
+   * @return {string} A string representation of the arguments.
+   */
+  function stringifyArgs(args) {
+    return args
+      .map((arg) => {
+        if (arg instanceof Error) {
+          const {message, stack} = arg;
+          return `Error: ${message}${stack ? ('\nStack: ' + stack) : ''}`;
+        }
+        if (typeof arg === 'object' && arg !== null) {
+          try {
+            return JSON.stringify(arg);
+          } catch (error) {
+            return '[Circular Object]';
+          }
+        } else {
+          return String(arg);
+        }
+      })
+      .join(' ');
+  }
+
+  console.log = function(...args) {
+    const logString = stringifyArgs(args);
+    window.parent.postMessage({ type: 'log', message: logString }, '*');
+    originalConsoleLog.apply(console, args);
+  };
+
+  console.error = function(...args) {
+    let errorData;
+    if (args.length > 0 && args[0] instanceof Error) {
+      const err = args[0];
+      // If the first arg is an Error, capture its details.
+      errorData = {
+        type: 'error',
+        source: 'CONSOLE_ERROR',
+        ...getErrorObject(err),
+        rawArgsString: stringifyArgs(args.slice(1)),
+        timestamp: new Date().toISOString(),
+      };
+    } else {
+      // If not an Error object, treat all args as a general error message.
+      errorData = {
+        type: 'error',
+        source: 'CONSOLE_ERROR',
+        message: stringifyArgs(args),
+        name: 'ConsoleLoggedError',
+        stack: null,
+        timestamp: new Date().toISOString(),
+      };
+    }
+    window.parent.postMessage(errorData, '*');
+    originalConsoleError.apply(console, args);
+  };
+
+  // Listen for global unhandled synchronous errors.
+  window.addEventListener('error', function(event) {
+    const errorDetails = event.error ? getErrorObject(event.error) : {
+      message: event.message,
+      name: 'GlobalError',
+      stack: null,
+      filename: event.filename,
+      lineno: event.lineno,
+      colno: event.colno,
+    };
+
+    window.parent.postMessage({
+      type: 'error',
+      source: 'global',
+      ...errorDetails,
+      message: errorDetails.message || event.message,
+      timestamp: new Date().toISOString(),
+    }, '*');
+  });
+
+  // Listen for unhandled promise rejections (asynchronous errors).
+  window.addEventListener('unhandledrejection', function(event) {
+    const errorDetails = getErrorObject(event.reason);
+
+    window.parent.postMessage({
+      type: 'error',
+      source: 'unhandledrejection',
+      ...errorDetails,
+      message: errorDetails.message || 'Unhandled Promise Rejection',
+      timestamp: new Date().toISOString(),
+    }, '*');
+  });
+
+})();</script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Portal Cek Nilai Bahasa Indonesia — SMPN 1 Malangbong</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- SheetJS untuk membaca file Excel (.xlsx / .xls / .csv) langsung di browser -->
+  <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
+  <!-- Google Fonts: Plus Jakarta Sans & Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Plus+Jakarta+Sans:wght@600;700;800&amp;display=swap" rel="stylesheet">
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            display: ['Plus Jakarta Sans', 'sans-serif'],
+          },
+        },
+      },
+    };
+  </script>
+
+  <style id="printStyles">
+    @media print {
+      .no-print {
+        display: none !important;
+      }
+      body {
+        background: #ffffff !important;
+      }
+      .print-card {
+        box-shadow: none !important;
+        border: 1px solid #cbd5e1 !important;
+      }
+    }
+  </style>
+<script id="embeddedPayload">window.__EMBEDDED_PAYLOAD__ = {"students":[{"nsis":"144558612","nama":"ADINDA SYAKIRA","kelas":"7A","formatif":83,"sts":76,"psas":66,"rapor":77.7,"keterangan":"Menunjukkan penguasaan yang baik dalam menggunakan kaidah kebahasaan (kata sapaan, huruf kapital, tanda baca), namun perlu bimbingan lebih lanjut dalam menganalisis ciri, struktur, dan unsur kebahasaan teks deskripsi (objek, kata konkret, kalimat perincian, majas); menganalisis ciri puisi rakyat (pantun dan gurindam); menganalisis unsur dan alur teks fantasi; menganalisis dan mengevaluasi teks prosedur.","statusManual":"TUNTAS"},{"nsis":"3137523830","nama":"ANDINI SRI RAHAYU","kelas":"7A","formatif":67,"sts":77,"psas":77,"rapor":71,"keterangan":"Menunjukkan penguasaan yang baik dalam menganalisis unsur dan alur teks fantasi; menganalisis dan mengevaluasi teks prosedur, namun perlu bimbingan lebih lanjut dalam menganalisis ciri, struktur, dan unsur kebahasaan teks deskripsi (objek, kata konkret, kalimat perincian, majas); menggunakan kaidah kebahasaan (kata sapaan, huruf kapital, tanda baca); menganalisis ciri puisi rakyat (pantun dan gurindam).","statusManual":"TUNTAS"},{"nsis":"147515990","nama":"AQILA KHAIRA WILDA","kelas":"7A","formatif":67,"sts":67,"psas":67,"rapor":67,"keterangan":"Menunjukkan penguasaan yang baik dalam menganalisis dan mengevaluasi teks prosedur, namun perlu bimbingan lebih lanjut dalam menganalisis ciri, struktur, dan unsur kebahasaan teks deskripsi (objek, kata konkret, kalimat perincian, majas); menggunakan kaidah kebahasaan (kata sapaan, huruf kapital, tanda baca); menganalisis ciri puisi rakyat (pantun dan gurindam); menganalisis unsur dan alur teks fantasi.","statusManual":"TUNTAS"},{"nsis":"133102989","nama":"BARAK MI'RAJ IBRAHIM","kelas":"7A","formatif":42,"sts":42,"psas":42,"rapor":42,"keterangan":"Perlu bimbingan dan pendampingan intensif dalam menganalisis ciri, struktur, dan unsur kebahasaan teks deskripsi (objek, kata konkret, kalimat perincian, majas); serta menggunakan kaidah kebahasaan (kata sapaan, huruf kapital, tanda baca); serta menganalisis ciri puisi rakyat (pantun dan gurindam); serta menganalisis unsur dan alur teks fantasi; serta menganalisis dan mengevaluasi teks prosedur.","statusManual":"TUNTAS"},{"nsis":"3134947175","nama":"CECEP ANWAR AL MEIDANI","kelas":"7A","formatif":72,"sts":72,"psas":72,"rapor":72,"keterangan":"Menunjukkan penguasaan yang baik dalam menganalisis dan mengevaluasi teks prosedur, namun perlu bimbingan lebih lanjut dalam menganalisis ciri, struktur, dan unsur kebahasaan teks deskripsi (objek, kata konkret, kalimat perincian, majas); menggunakan kaidah kebahasaan (kata sapaan, huruf kapital, tanda baca); menganalisis ciri puisi rakyat (pantun dan gurindam); menganalisis unsur dan alur teks fantasi.","statusManual":"TUNTAS"},{"nsis":"3136126231","nama":"DIANA NURKHALIFAH","kelas":"7A","formatif":66,"sts":66,"psas":66,"rapor":66,"keterangan":"Menunjukkan penguasaan yang baik dalam menganalisis ciri puisi rakyat (pantun dan gurindam); menganalisis dan mengevaluasi teks prosedur, namun perlu bimbingan lebih lanjut dalam menganalisis ciri, struktur, dan unsur kebahasaan teks deskripsi (objek, kata konkret, kalimat perincian, majas); menggunakan kaidah kebahasaan (kata sapaan, huruf kapital, tanda baca); menganalisis unsur dan alur teks fantasi.","statusManual":"TUNTAS"},{"nsis":"3132045541","nama":"JOE JAFFAN HIRSANOV","kelas":"7A","formatif":81,"sts":81,"psas":81,"rapor":81,"keterangan":"Menunjukkan penguasaan yang baik dalam menganalisis unsur dan alur teks fantasi; menganalisis dan mengevaluasi teks prosedur, namun perlu bimbingan lebih lanjut dalam menganalisis ciri, struktur, dan unsur kebahasaan teks deskripsi (objek, kata konkret, kalimat perincian, majas); menggunakan kaidah kebahasaan (kata sapaan, huruf kapital, tanda baca); menganalisis ciri puisi rakyat (pantun dan gurindam).","statusManual":"TUNTAS"},{"nsis":"134628480","nama":"KAYSA ALFI NURUL ZINAN","kelas":"7A","formatif":71,"sts":71,"psas":71,"rapor":71,"keterangan":"Menunjukkan penguasaan yang baik dalam menganalisis ciri, struktur, dan unsur kebahasaan teks deskripsi (objek, kata konkret, kalimat perincian, majas); menganalisis dan mengevaluasi teks prosedur, namun perlu bimbingan lebih lanjut dalam menggunakan kaidah kebahasaan (kata sapaan, huruf kapital, tanda baca); menganalisis ciri puisi rakyat (pantun dan gurindam); menganalisis unsur dan alur teks fantasi.","statusManual":"TUNTAS"},{"nsis":"136839902","nama":"MIKHAILA AZZAHRA RIMARA","kelas":"7A","formatif":63,"sts":63,"psas":63,"rapor":63,"keterangan":"Menunjukkan penguasaan yang baik dalam menganalisis dan mengevaluasi teks prosedur, namun perlu bimbingan lebih lanjut dalam menganalisis ciri, struktur, dan unsur kebahasaan teks deskripsi (objek, kata konkret, kalimat perincian, majas); menggunakan kaidah kebahasaan (kata sapaan, huruf kapital, tanda baca); menganalisis ciri puisi rakyat (pantun dan gurindam); menganalisis unsur dan alur teks fantasi.","statusManual":"TUNTAS"},{"nsis":"139397294","nama":"MUHAMAD BIAN ASYAFA","kelas":"7A","formatif":56,"sts":56,"psas":56,"rapor":56,"keterangan":"Perlu bimbingan dan pendampingan intensif dalam menganalisis ciri, struktur, dan unsur kebahasaan teks deskripsi (objek, kata konkret, kalimat perincian, majas); serta menggunakan kaidah kebahasaan (kata sapaan, huruf kapital, tanda baca); serta menganalisis ciri puisi rakyat (pantun dan gurindam); serta menganalisis unsur dan alur teks fantasi; serta menganalisis dan mengevaluasi teks prosedur.","statusManual":"TUNTAS"},{"nsis":"136378846","nama":"MUHAMAD FAHMI DWI PUTRA","kelas":"7A","formatif":42,"sts":42,"psas":42,"rapor":42,"keterangan":"Perlu bimbingan dan pendampingan intensif dalam menganalisis ciri, struktur, dan unsur kebahasaan teks deskripsi (objek, kata konkret, kalimat perincian, majas); serta menggunakan kaidah kebahasaan (kata sapaan, huruf kapital, tanda baca); serta menganalisis ciri puisi rakyat (pantun dan gurindam); serta menganalisis unsur dan alur teks fantasi; serta menganalisis dan mengevaluasi teks prosedur.","statusManual":"TUNTAS"},{"nsis":"133601599","nama":"MUHAMAD FAUZAN AR RAZAK H","kelas":"7A","formatif":72,"sts":72,"psas":72,"rapor":72,"keterangan":"Menunjukkan penguasaan yang baik dalam menggunakan kaidah kebahasaan (kata sapaan, huruf kapital, tanda baca); menganalisis ciri puisi rakyat (pantun dan gurindam); menganalisis dan mengevaluasi teks prosedur, namun perlu bimbingan lebih lanjut dalam menganalisis ciri, struktur, dan unsur kebahasaan teks deskripsi (objek, kata konkret, kalimat perincian, majas); menganalisis unsur dan alur teks fantasi.","statusManual":"TUNTAS"},{"nsis":"3147774011","nama":"MUHAMAD NURUL IMAN","kelas":"7A","formatif":50,"sts":50,"psas":50,"rapor":50,"keterangan":"Perlu bimbingan dan pendampingan intensif dalam menganalisis ciri, struktur, dan unsur kebahasaan teks deskripsi (objek, kata konkret, kalimat perincian, majas); serta menggunakan kaidah kebahasaan (kata sapaan, huruf kapital, tanda baca); serta menganalisis ciri puisi rakyat (pantun dan gurindam); serta menganalisis unsur dan alur teks fantasi; serta menganalisis dan mengevaluasi teks prosedur.","statusManual":"TUNTAS"},{"nsis":"131306840","nama":"MUHAMAD RAFKI ZAMZAMI","kelas":"7A","formatif":54,"sts":54,"psas":54,"rapor":54,"keterangan":"Menunjukkan penguasaan yang baik dalam menganalisis dan mengevaluasi teks prosedur, namun perlu bimbingan lebih lanjut dalam menganalisis ciri, struktur, dan unsur kebahasaan teks deskripsi (objek, kata konkret, kalimat perincian, majas); menggunakan kaidah kebahasaan (kata sapaan, huruf kapital, tanda baca); menganalisis ciri puisi rakyat (pantun dan gurindam); menganalisis unsur dan alur teks fantasi.","statusManual":"TUNTAS"},{"nsis":"3139284430","nama":"MUHAMAD SYAHRUL RAMADHANI","kelas":"7A","formatif":55,"sts":55,"psas":55,"rapor":55,"keterangan":"Perlu bimbingan dan pendampingan intensif dalam menganalisis ciri, struktur, dan unsur kebahasaan teks deskripsi (objek, kata konkret, kalimat perincian, majas); serta menggunakan kaidah kebahasaan (kata sapaan, huruf kapital, tanda baca); serta menganalisis ciri puisi rakyat (pantun dan gurindam); serta menganalisis unsur dan alur teks fantasi; serta menganalisis dan mengevaluasi teks prosedur.","statusManual":"TUNTAS"},{"nsis":"131801043","nama":"MUHAMAD ZIDANE SUHENDAR","kelas":"7A","formatif":60,"sts":60,"psas":60,"rapor":60,"keterangan":"Perlu bimbingan dan pendampingan intensif dalam menganalisis ciri, struktur, dan unsur kebahasaan teks deskripsi (objek, kata konkret, kalimat perincian, majas); serta menggunakan kaidah kebahasaan (kata sapaan, huruf kapital, tanda baca); serta menganalisis ciri puisi rakyat (pantun dan gurindam); serta menganalisis unsur dan alur teks fantasi; serta menganalisis dan mengevaluasi teks prosedur.","statusManual":"TUNTAS"},{"nsis":"3134159297","nama":"MUHAMMAD FATHUR RAHMAN","kelas":"7A","formatif":40,"sts":40,"psas":40,"rapor":40,"keterangan":"Menunjukkan penguasaan yang baik dalam menggunakan kaidah kebahasaan (kata sapaan, huruf kapital, tanda baca), namun perlu bimbingan lebih lanjut dalam menganalisis ciri, struktur, dan unsur kebahasaan teks deskripsi (objek, kata konkret, kalimat perincian, majas); menganalisis ciri puisi rakyat (pantun dan gurindam); menganalisis unsur dan alur teks fantasi; menganalisis dan mengevaluasi teks prosedur.","statusManual":"TUNTAS"},{"nsis":"3139539733","nama":"MUHAMMAD LABI LUKMAN PERMANA","kelas":"7A","formatif":40,"sts":40,"psas":40,"rapor":40,"keterangan":"Perlu bimbingan dan pendampingan intensif dalam menganalisis ciri, struktur, dan unsur kebahasaan teks deskripsi (objek, kata konkret, kalimat perincian, majas); serta menggunakan kaidah kebahasaan (kata sapaan, huruf kapital, tanda baca); serta menganalisis ciri puisi rakyat (pantun dan gurindam); serta menganalisis unsur dan alur teks fantasi; serta menganalisis dan mengevaluasi teks prosedur.","statusManual":"TUNTAS"},{"nsis":"131194208","nama":"MUHAMMAD SATRIA IBRAHIM","kelas":"7A","formatif":64,"sts":64,"psas":64,"rapor":64,"keterangan":"Menunjukkan penguasaan yang baik dalam menganalisis dan mengevaluasi teks prosedur, namun perlu bimbingan lebih lanjut dalam menganalisis ciri, struktur, dan unsur kebahasaan teks deskripsi (objek, kata konkret, kalimat perincian, majas); menggunakan kaidah kebahasaan (kata sapaan, huruf kapital, tanda baca); menganalisis ciri puisi rakyat (pantun dan gurindam); menganalisis unsur dan alur teks fantasi.","statusManual":"TUNTAS"},{"nsis":"136291503","nama":"MUHAMMMAD SYAKIR AR-RAHMAN","kelas":"7A","formatif":83,"sts":83,"psas":83,"rapor":83,"keterangan":"Menunjukkan penguasaan yang baik dalam menganalisis ciri, struktur, dan unsur kebahasaan teks deskripsi (objek, kata konkret, kalimat perincian, majas); menganalisis unsur dan alur teks fantasi; menganalisis dan mengevaluasi teks prosedur, namun perlu bimbingan lebih lanjut dalam menggunakan kaidah kebahasaan (kata sapaan, huruf kapital, tanda baca); menganalisis ciri puisi rakyat (pantun dan gurindam).","statusManual":"TUNTAS"},{"nsis":"3130499125","nama":"MUTIA SALSA SHABILA","kelas":"7A","formatif":46,"sts":46,"psas":46,"rapor":46,"keterangan":"Perlu bimbingan dan pendampingan intensif dalam menganalisis ciri, struktur, dan unsur kebahasaan teks deskripsi (objek, kata konkret, kalimat perincian, majas); serta menggunakan kaidah kebahasaan (kata sapaan, huruf kapital, tanda baca); serta menganalisis ciri puisi rakyat (pantun dan gurindam); serta menganalisis unsur dan alur teks fantasi; serta menganalisis dan mengevaluasi teks prosedur.","statusManual":"TUNTAS"},{"nsis":"3134604146","nama":"NANDA YUCI KURNIAWAN","kelas":"7A","formatif":49,"sts":49,"psas":49,"rapor":49,"keterangan":"Perlu bimbingan dan pendampingan intensif dalam menganalisis ciri, struktur, dan unsur kebahasaan teks deskripsi (objek, kata konkret, kalimat perincian, majas); serta menggunakan kaidah kebahasaan (kata sapaan, huruf kapital, tanda baca); serta menganalisis ciri puisi rakyat (pantun dan gurindam); serta menganalisis unsur dan alur teks fantasi; serta menganalisis dan mengevaluasi teks prosedur.","statusManual":"TUNTAS"},{"nsis":"144855108","nama":"NASHA KINANTI","kelas":"7A","formatif":54,"sts":54,"psas":54,"rapor":54,"keterangan":"Menunjukkan penguasaan yang baik dalam menganalisis dan mengevaluasi teks prosedur, namun perlu bimbingan lebih lanjut dalam menganalisis ciri, struktur, dan unsur kebahasaan teks deskripsi (objek, kata konkret, kalimat perincian, majas); menggunakan kaidah kebahasaan (kata sapaan, huruf kapital, tanda baca); menganalisis ciri puisi rakyat (pantun dan gurindam); menganalisis unsur dan alur teks fantasi.","statusManual":"TUNTAS"},{"nsis":"3130792208","nama":"NAUFAL ANUGRAH PRASETYO","kelas":"7A","formatif":49,"sts":49,"psas":49,"rapor":49,"keterangan":"Perlu bimbingan dan pendampingan intensif dalam menganalisis ciri, struktur, dan unsur kebahasaan teks deskripsi (objek, kata konkret, kalimat perincian, majas); serta menggunakan kaidah kebahasaan (kata sapaan, huruf kapital, tanda baca); serta menganalisis ciri puisi rakyat (pantun dan gurindam); serta menganalisis unsur dan alur teks fantasi; serta menganalisis dan mengevaluasi teks prosedur.","statusManual":"TUNTAS"},{"nsis":"3134710010","nama":"NAYLA FIKA AZZAHRA","kelas":"7A","formatif":71,"sts":71,"psas":71,"rapor":71,"keterangan":"Menunjukkan penguasaan yang baik dalam menganalisis dan mengevaluasi teks prosedur, namun perlu bimbingan lebih lanjut dalam menganalisis ciri, struktur, dan unsur kebahasaan teks deskripsi (objek, kata konkret, kalimat perincian, majas); menggunakan kaidah kebahasaan (kata sapaan, huruf kapital, tanda baca); menganalisis ciri puisi rakyat (pantun dan gurindam); menganalisis unsur dan alur teks fantasi.","statusManual":"TUNTAS"},{"nsis":"135767339","nama":"NAZWA PARASATI DWI SABTANI","kelas":"7A","formatif":83,"sts":83,"psas":83,"rapor":83,"keterangan":"Menunjukkan penguasaan yang baik dalam menggunakan kaidah kebahasaan (kata sapaan, huruf kapital, tanda baca); menganalisis unsur dan alur teks fantasi; menganalisis dan mengevaluasi teks prosedur, namun perlu bimbingan lebih lanjut dalam menganalisis ciri, struktur, dan unsur kebahasaan teks deskripsi (objek, kata konkret, kalimat perincian, majas); menganalisis ciri puisi rakyat (pantun dan gurindam).","statusManual":"TUNTAS"},{"nsis":"136105775","nama":"NISA FAUZIAH","kelas":"7A","formatif":89,"sts":89,"psas":89,"rapor":89,"keterangan":"Menunjukkan penguasaan yang baik dalam menganalisis ciri, struktur, dan unsur kebahasaan teks deskripsi (objek, kata konkret, kalimat perincian, majas); menganalisis unsur dan alur teks fantasi; menganalisis dan mengevaluasi teks prosedur, namun perlu bimbingan lebih lanjut dalam menggunakan kaidah kebahasaan (kata sapaan, huruf kapital, tanda baca); menganalisis ciri puisi rakyat (pantun dan gurindam).","statusManual":"TUNTAS"},{"nsis":"139156119","nama":"QUEENSYA AZZAHRA KURNIAWAN","kelas":"7A","formatif":74,"sts":74,"psas":74,"rapor":74,"keterangan":"Menunjukkan penguasaan yang baik dalam menganalisis dan mengevaluasi teks prosedur, namun perlu bimbingan lebih lanjut dalam menganalisis ciri, struktur, dan unsur kebahasaan teks deskripsi (objek, kata konkret, kalimat perincian, majas); menggunakan kaidah kebahasaan (kata sapaan, huruf kapital, tanda baca); menganalisis ciri puisi rakyat (pantun dan gurindam); menganalisis unsur dan alur teks fantasi.","statusManual":"TUNTAS"},{"nsis":"133886948","nama":"RAINA RAHAYU","kelas":"7A","formatif":66,"sts":66,"psas":66,"rapor":66,"keterangan":"Menunjukkan penguasaan yang baik dalam menganalisis dan mengevaluasi teks prosedur, namun perlu bimbingan lebih lanjut dalam menganalisis ciri, struktur, dan unsur kebahasaan teks deskripsi (objek, kata konkret, kalimat perincian, majas); menggunakan kaidah kebahasaan (kata sapaan, huruf kapital, tanda baca); menganalisis ciri puisi rakyat (pantun dan gurindam); menganalisis unsur dan alur teks fantasi.","statusManual":"TUNTAS"},{"nsis":"134606813","nama":"RAISYA FAZILA BATHRISYA","kelas":"7A","formatif":86,"sts":86,"psas":86,"rapor":86,"keterangan":"Menunjukkan penguasaan yang baik dalam menggunakan kaidah kebahasaan (kata sapaan, huruf kapital, tanda baca); menganalisis ciri puisi rakyat (pantun dan gurindam); menganalisis unsur dan alur teks fantasi; menganalisis dan mengevaluasi teks prosedur, namun perlu bimbingan lebih lanjut dalam menganalisis ciri, struktur, dan unsur kebahasaan teks deskripsi (objek, kata konkret, kalimat perincian, majas).","statusManual":"TUNTAS"},{"nsis":"133967807","nama":"RISKA LAILA AGUSTIN","kelas":"7A","formatif":79,"sts":79,"psas":79,"rapor":79,"keterangan":"Menunjukkan penguasaan yang baik dalam menggunakan kaidah kebahasaan (kata sapaan, huruf kapital, tanda baca); menganalisis dan mengevaluasi teks prosedur, namun perlu bimbingan lebih lanjut dalam menganalisis ciri, struktur, dan unsur kebahasaan teks deskripsi (objek, kata konkret, kalimat perincian, majas); menganalisis ciri puisi rakyat (pantun dan gurindam); menganalisis unsur dan alur teks fantasi.","statusManual":"TUNTAS"},{"nsis":"3141059130","nama":"SILVIA MAHARANI","kelas":"7A","formatif":79,"sts":79,"psas":79,"rapor":79,"keterangan":"Menunjukkan penguasaan yang baik dalam menganalisis ciri puisi rakyat (pantun dan gurindam); menganalisis unsur dan alur teks fantasi; menganalisis dan mengevaluasi teks prosedur, namun perlu bimbingan lebih lanjut dalam menganalisis ciri, struktur, dan unsur kebahasaan teks deskripsi (objek, kata konkret, kalimat perincian, majas); menggunakan kaidah kebahasaan (kata sapaan, huruf kapital, tanda baca).","statusManual":"TUNTAS"},{"nsis":"139074688","nama":"SITI HAFIZHAH AL MACHZUMI","kelas":"7A","formatif":69,"sts":69,"psas":69,"rapor":69,"keterangan":"Menunjukkan penguasaan yang baik dalam menganalisis dan mengevaluasi teks prosedur, namun perlu bimbingan lebih lanjut dalam menganalisis ciri, struktur, dan unsur kebahasaan teks deskripsi (objek, kata konkret, kalimat perincian, majas); menggunakan kaidah kebahasaan (kata sapaan, huruf kapital, tanda baca); menganalisis ciri puisi rakyat (pantun dan gurindam); menganalisis unsur dan alur teks fantasi.","statusManual":"TUNTAS"},{"nsis":"135725234","nama":"THALITA ALFINA SHAKILA","kelas":"7A","formatif":81,"sts":81,"psas":81,"rapor":81,"keterangan":"Menunjukkan penguasaan yang baik dalam menganalisis unsur dan alur teks fantasi; menganalisis dan mengevaluasi teks prosedur, namun perlu bimbingan lebih lanjut dalam menganalisis ciri, struktur, dan unsur kebahasaan teks deskripsi (objek, kata konkret, kalimat perincian, majas); menggunakan kaidah kebahasaan (kata sapaan, huruf kapital, tanda baca); menganalisis ciri puisi rakyat (pantun dan gurindam).","statusManual":"TUNTAS"}],"meta":{"sourceName":"Nilai_Bahasa_Indonesia_SMPN1MLB.xlsx","isCustomUpload":true,"isEmbeddedBuild":true,"kktp":75,"ruleMode":"auto_or_excel"}};</script></head>
+<body class="bg-slate-50 text-slate-800 antialiased min-h-screen flex flex-col">
+
+  <!-- Toast Notification Container -->
+  <div id="toastContainer" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
+
+  <!-- Top Navigation Bar -->
+  <header class="bg-white border-b border-slate-200 sticky top-0 z-30 no-print">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+      <!-- Identitas Sekolah -->
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-emerald-700 text-white flex items-center justify-center shadow-sm shrink-0">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"></path>
+          </svg>
+        </div>
+        <div>
+          <h1 class="font-display font-bold text-slate-900 text-sm sm:text-base leading-tight">SMP NEGERI 1 MALANGBONG</h1>
+          <p class="text-xs text-slate-500">Sistem Informasi Nilai &amp; Kelulusan • Bahasa Indonesia</p>
+        </div>
+      </div>
+
+      <!-- Mode Switcher -->
+      <div class="flex items-center gap-2">
+        <button id="btnModeSiswa" onclick="switchView('siswa')" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all bg-slate-100 text-slate-700 hover:bg-slate-200">
+          Cek Nilai Siswa
+        </button>
+        <button id="btnModeGuru" onclick="switchView('guru')" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all bg-emerald-700 text-white shadow-sm flex items-center gap-1.5">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"></path>
+          </svg>
+          <span>Import Excel / Data</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="flex-1 max-w-5xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8">
+
+    <!-- =====================================================================
+         VIEW 1: PORTAL CEK NILAI SISWA
+    ===================================================================== -->
+    <section id="viewSiswa" class="space-y-6">
+      <!-- Banner Informasi Sumber Data -->
+      <div id="dataSourceBanner" class="bg-emerald-50 border border-emerald-200 rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 no-print">
+        <div class="flex items-start gap-3">
+          <div class="w-8 h-8 rounded-lg bg-amber-100 text-amber-700 flex items-center justify-center shrink-0 mt-0.5">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+            </svg>
+          </div>
+          <div>
+            <p id="bannerTitle" class="text-sm font-semibold text-emerald-900">Data Excel Terbaca: Nilai_Bahasa_Indonesia_SMPN1MLB.xlsx (34 Siswa)</p>
+            <p id="bannerSubtitle" class="text-xs text-emerald-700 mt-0.5">Klik <strong>Unduh index.html Siap Online</strong> di menu <em>Import Excel / Data</em> sebelum mengunggah web ini ke internet.</p>
+          </div>
+        </div>
+        <button id="bannerActionBtn" onclick="switchView('guru')" class="px-3.5 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-semibold shrink-0 transition">Unduh index.html Siap Online</button>
+      </div>
+
+      <!-- Card Pencarian NSIS -->
+      <div class="bg-white rounded-3xl border border-slate-200 shadow-sm p-6 sm:p-8 no-print">
+        <div class="max-w-2xl mx-auto text-center space-y-2">
+          <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
+            Mata Pelajaran: Bahasa Indonesia • KKTP: <span id="displayKktpBadge">75</span>
+          </span>
+          <h2 class="font-display text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
+            Cek Hasil Belajar &amp; Status Kelulusan
+          </h2>
+          <p class="text-sm text-slate-500">
+            Masukkan nomor <strong>NSIS / NISN</strong> Anda pada kolom di bawah ini untuk melihat rincian Nilai Formatif, STS, PSAS, Nilai Rapor, serta keterangan kelulusan.
+          </p>
+        </div>
+
+        <!-- Form Pencarian -->
+        <form id="searchForm" onsubmit="handleSearch(event)" class="max-w-xl mx-auto mt-6">
+          <div class="flex flex-col sm:flex-row gap-3">
+            <div class="relative flex-1">
+              <div class="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none text-slate-400">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M10 6H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V8a2 2 0 00-2-2h-5m-4 0V5a2 2 0 114 0v1m-4 0a2 2 0 104 0m-5 8a2 2 0 100-4 2 2 0 000 4zm0 0c1.306 0 2.417.835 2.83 2M9 14a3.001 3.001 0 00-2.83 2M15 11h3m-3 4h2"></path>
+                </svg>
+              </div>
+              <input type="text" id="inputNsis" inputmode="numeric" autocomplete="off" placeholder="Masukkan NSIS / NISN Anda..." class="w-full pl-11 pr-4 py-3.5 rounded-2xl border border-slate-300 text-slate-900 font-semibold placeholder:font-normal placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-600 focus:border-emerald-600 text-base transition" required="" value="">
+            </div>
+            <button type="submit" class="px-6 py-3.5 rounded-2xl bg-emerald-700 hover:bg-emerald-800 active:scale-[0.99] text-white font-semibold text-sm sm:text-base shadow-sm transition flex items-center justify-center gap-2 shrink-0">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
+              </svg>
+              <span>Lihat Nilai</span>
+            </button>
+          </div>
+
+          <!-- Tombol Uji Cepat NSIS Contoh -->
+          <div id="quickSampleContainer" class="mt-4 flex flex-wrap items-center justify-center gap-2 text-xs text-slate-500">
+          <button type="button" onclick="copyPortalLink()" class="px-3 py-1.5 rounded-xl bg-emerald-50 text-emerald-800 border border-emerald-200 hover:bg-emerald-100 font-semibold transition inline-flex items-center gap-1.5">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"></path>
+            </svg>
+            Salin Link Portal untuk Dibagikan ke Siswa
+          </button>
+        </div>
+        </form>
+      </div>
+
+      <!-- Pesan NSIS Tidak Ditemukan -->
+      <div id="notFoundCard" class="hidden bg-white rounded-3xl border border-rose-200 p-6 sm:p-8 text-center max-w-xl mx-auto shadow-sm">
+        <div class="w-12 h-12 rounded-2xl bg-rose-100 text-rose-600 flex items-center justify-center mx-auto mb-3">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path>
+          </svg>
+        </div>
+        <h3 class="font-display font-bold text-lg text-slate-900">Nomor NSIS Tidak Ditemukan</h3>
+        <p class="text-sm text-slate-600 mt-1">
+          Nomor NSIS <strong id="notFoundCode" class="text-rose-600"></strong> belum terdaftar dalam database nilai Bahasa Indonesia saat ini. Pastikan penulisan angka sudah benar tanpa spasi, atau hubungi guru mata pelajaran.
+        </p>
+      </div>
+
+      <!-- ===================================================================
+           KARTU HASIL NILAI & KELULUSAN SISWA
+      =================================================================== -->
+      <div id="resultCard" class="hidden bg-white rounded-3xl border border-slate-200 shadow-md overflow-hidden print-card">
+        <!-- Kop Resmi Hasil Nilai -->
+        <div class="bg-slate-900 text-white px-6 py-5 sm:px-8 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div>
+            <p class="text-xs uppercase tracking-wider text-emerald-400 font-semibold">Laporan Hasil Evaluasi Belajar</p>
+            <h3 class="font-display text-xl sm:text-2xl font-bold mt-0.5">Mata Pelajaran: Bahasa Indonesia</h3>
+            <p class="text-xs text-slate-300 mt-0.5">SMP Negeri 1 Malangbong • Kabupaten Garut</p>
+          </div>
+          <div class="text-left sm:text-right">
+            <span class="inline-block px-3 py-1 rounded-xl bg-slate-800 border border-slate-700 text-xs text-slate-200">
+              KKTP Minimal: <strong id="resKktp" class="text-white">75</strong>
+            </span>
+          </div>
+        </div>
+
+        <!-- Banner Status Kelulusan Utama -->
+        <div id="statusBanner" class="px-6 py-4 sm:px-8 border-b flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div class="flex items-center gap-3.5">
+            <div id="statusIconBox" class="w-12 h-12 rounded-2xl flex items-center justify-center shrink-0"></div>
+            <div>
+              <p class="text-xs font-semibold uppercase tracking-wider opacity-80">Keputusan / Status Ketuntasan</p>
+              <h4 id="statusHeading" class="font-display text-xl sm:text-2xl font-extrabold tracking-tight">
+                DINYATAKAN LULUS
+              </h4>
+            </div>
+          </div>
+          <div id="statusBadgePill" class="px-4 py-1.5 rounded-full text-xs font-bold uppercase tracking-wide self-start sm:self-center">
+            TUNTAS KKTP
+          </div>
+        </div>
+
+        <!-- Identitas Siswa -->
+        <div class="p-6 sm:p-8 space-y-6">
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 bg-slate-50 rounded-2xl p-4 sm:p-5 border border-slate-200/80">
+            <div>
+              <p class="text-xs text-slate-500 font-medium">Nama Lengkap Siswa</p>
+              <p id="resNama" class="font-display font-bold text-slate-900 text-base sm:text-lg mt-0.5">-</p>
+            </div>
+            <div>
+              <p class="text-xs text-slate-500 font-medium">Nomor NSIS / NISN</p>
+              <p id="resNsis" class="font-mono font-bold text-slate-900 text-base sm:text-lg mt-0.5">-</p>
+            </div>
+            <div>
+              <p class="text-xs text-slate-500 font-medium">Kelas / Rombel</p>
+              <p id="resKelas" class="font-display font-bold text-slate-900 text-base sm:text-lg mt-0.5">-</p>
+            </div>
+          </div>
+
+          <!-- Grid 4 Komponen Nilai -->
+          <div>
+            <h5 class="font-display font-bold text-slate-800 text-sm uppercase tracking-wider mb-3">
+              Rincian Perolehan Nilai Bahasa Indonesia
+            </h5>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+              <!-- 1. Nilai Formatif -->
+              <div class="rounded-2xl border border-slate-200 p-4 bg-white flex flex-col justify-between">
+                <div class="flex items-center justify-between">
+                  <span class="text-xs font-semibold text-slate-500 uppercase">Nilai Formatif</span>
+                  <span id="predFormatif" class="px-2 py-0.5 rounded-md text-xs font-bold bg-slate-100 text-slate-700">-</span>
+                </div>
+                <div class="my-3">
+                  <span id="valFormatif" class="font-display text-3xl font-extrabold text-slate-900">-</span>
+                  <span class="text-xs text-slate-400">/ 100</span>
+                </div>
+                <div class="w-full bg-slate-100 h-2 rounded-full overflow-hidden">
+                  <div id="barFormatif" class="h-full bg-sky-500 rounded-full transition-all duration-500" style="width: 0%"></div>
+                </div>
+                <p class="text-[11px] text-slate-500 mt-2">Penilaian harian, tugas, &amp; keaktifan proses belajar</p>
+              </div>
+
+              <!-- 2. Nilai STS -->
+              <div class="rounded-2xl border border-slate-200 p-4 bg-white flex flex-col justify-between">
+                <div class="flex items-center justify-between">
+                  <span class="text-xs font-semibold text-slate-500 uppercase">Nilai STS</span>
+                  <span id="predSts" class="px-2 py-0.5 rounded-md text-xs font-bold bg-slate-100 text-slate-700">-</span>
+                </div>
+                <div class="my-3">
+                  <span id="valSts" class="font-display text-3xl font-extrabold text-slate-900">-</span>
+                  <span class="text-xs text-slate-400">/ 100</span>
+                </div>
+                <div class="w-full bg-slate-100 h-2 rounded-full overflow-hidden">
+                  <div id="barSts" class="h-full bg-indigo-500 rounded-full transition-all duration-500" style="width: 0%"></div>
+                </div>
+                <p class="text-[11px] text-slate-500 mt-2">Sumatif Tengah Semester</p>
+              </div>
+
+              <!-- 3. Nilai PSAS -->
+              <div class="rounded-2xl border border-slate-200 p-4 bg-white flex flex-col justify-between">
+                <div class="flex items-center justify-between">
+                  <span class="text-xs font-semibold text-slate-500 uppercase">Nilai PSAS</span>
+                  <span id="predPsas" class="px-2 py-0.5 rounded-md text-xs font-bold bg-slate-100 text-slate-700">-</span>
+                </div>
+                <div class="my-3">
+                  <span id="valPsas" class="font-display text-3xl font-extrabold text-slate-900">-</span>
+                  <span class="text-xs text-slate-400">/ 100</span>
+                </div>
+                <div class="w-full bg-slate-100 h-2 rounded-full overflow-hidden">
+                  <div id="barPsas" class="h-full bg-violet-500 rounded-full transition-all duration-500" style="width: 0%"></div>
+                </div>
+                <p class="text-[11px] text-slate-500 mt-2">Penilaian Sumatif Akhir Semester</p>
+              </div>
+
+              <!-- 4. Nilai Rapor (Utama) -->
+              <div id="raporCardBox" class="rounded-2xl border-2 border-emerald-600 p-4 bg-emerald-50/40 flex flex-col justify-between">
+                <div class="flex items-center justify-between">
+                  <span class="text-xs font-bold text-emerald-800 uppercase">Nilai Rapor</span>
+                  <span id="predRapor" class="px-2 py-0.5 rounded-md text-xs font-bold bg-emerald-700 text-white">-</span>
+                </div>
+                <div class="my-3">
+                  <span id="valRapor" class="font-display text-4xl font-extrabold text-emerald-900">-</span>
+                  <span class="text-xs text-emerald-700/70">/ 100</span>
+                </div>
+                <div class="w-full bg-emerald-200/60 h-2 rounded-full overflow-hidden">
+                  <div id="barRapor" class="h-full bg-emerald-600 rounded-full transition-all duration-500" style="width: 0%"></div>
+                </div>
+                <p class="text-[11px] text-emerald-800 font-medium mt-2">Nilai Akhir Rapor Semester</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Keterangan Lengkap & Capaian Kompetensi -->
+          <div class="rounded-2xl border border-slate-200 bg-slate-50/70 p-5 space-y-2.5">
+            <div class="flex items-center gap-2">
+              <svg class="w-5 h-5 text-emerald-700 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+              </svg>
+              <h5 class="font-display font-bold text-slate-900 text-sm sm:text-base">
+                Keterangan Lengkap &amp; Deskripsi Capaian Kompetensi
+              </h5>
+            </div>
+            <p id="resKeterangan" class="text-sm text-slate-700 leading-relaxed">
+              -
+            </p>
+            <div id="resCatatanTambahan" class="pt-2 border-t border-slate-200 text-xs text-slate-600">
+              -
+            </div>
+          </div>
+
+          <!-- Tombol Aksi di Bawah Kartu -->
+          <div class="flex flex-wrap items-center justify-between gap-3 pt-2 no-print">
+            <button type="button" onclick="resetSearch()" class="px-4 py-2.5 rounded-xl border border-slate-300 text-slate-700 hover:bg-slate-100 text-xs sm:text-sm font-semibold transition">
+              ← Cari NSIS Lain
+            </button>
+            <div class="flex flex-wrap items-center gap-2">
+              <button type="button" onclick="copyCurrentStudentLink()" class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs sm:text-sm font-semibold transition inline-flex items-center gap-1.5">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1"></path>
+                </svg>
+                Salin Link Nilai Siswa Ini
+              </button>
+              <button type="button" onclick="window.print()" class="px-4 py-2.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs sm:text-sm font-semibold transition inline-flex items-center gap-1.5 shadow-sm">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"></path>
+                </svg>
+                Cetak / Simpan PDF
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         VIEW 2: PANEL GURU / IMPORT FILE Kroscek_SMPN1MLB.xlsx
+    ===================================================================== -->
+    <section id="viewGuru" class="space-y-6 hidden">
+      <!-- Upload Box -->
+      <div class="bg-white rounded-3xl border border-slate-200 shadow-sm p-6 sm:p-8">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+          <div>
+            <h2 class="font-display text-xl sm:text-2xl font-extrabold text-slate-900">
+              Import Data Nilai dari Excel (<span class="text-emerald-700">Kroscek_SMPN1MLB.xlsx</span>)
+            </h2>
+            <p class="text-sm text-slate-500 mt-1">
+              Unggah file Excel nilai Bahasa Indonesia Anda. Setelah terunggah, klik tombol <strong>Unduh index.html Siap Online</strong> agar data seluruh siswa tertanam permanen untuk dibagikan.
+            </p>
+          </div>
+          <button type="button" onclick="downloadTemplateExcel()" class="px-4 py-2.5 rounded-xl border border-slate-300 hover:bg-slate-50 text-xs font-semibold text-slate-700 shrink-0 transition">
+            Unduh Contoh Format Excel
+          </button>
+        </div>
+
+        <!-- Drag & Drop Zone -->
+        <label id="dropZone" for="excelFileInput" class="border-2 border-dashed border-emerald-300 hover:border-emerald-600 bg-emerald-50/40 hover:bg-emerald-50 rounded-2xl p-8 text-center cursor-pointer transition flex flex-col items-center justify-center gap-3">
+          <div class="w-14 h-14 rounded-2xl bg-emerald-100 text-emerald-700 flex items-center justify-center">
+            <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+            </svg>
+          </div>
+          <div>
+            <p class="font-display font-bold text-slate-900 text-base">
+              Langkah 1: Klik untuk memilih file <span class="text-emerald-700">Kroscek_SMPN1MLB.xlsx</span>
+            </p>
+            <p class="text-xs text-slate-500 mt-1">Mendukung format .xlsx, .xls, dan .csv (multi-sheet didukung otomatis)</p>
+          </div>
+          <input type="file" id="excelFileInput" accept=".xlsx,.xls,.csv" class="hidden" onchange="handleExcelUpload(event)">
+        </label>
+
+        <!-- Kotak Langkah 2: Export HTML Siap Online -->
+        <div class="mt-6 rounded-2xl bg-slate-900 text-white p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div class="space-y-1">
+            <span class="inline-block px-2.5 py-0.5 rounded-md bg-emerald-500/20 text-emerald-300 text-[11px] font-bold uppercase tracking-wider">
+              Langkah 2 • Wajib Sebelum Online
+            </span>
+            <h3 class="font-display font-bold text-base sm:text-lg">
+              Simpan Data Excel ke Dalam File Web (<code class="text-emerald-400">index.html</code>)
+            </h3>
+            <p class="text-xs text-slate-300 max-w-2xl">
+              File <code class="text-white">index.html</code> hasil unduhan sudah berisi seluruh data siswa Anda secara permanen. Tinggal unggah file tersebut ke Netlify Drop atau GitHub Pages untuk mendapatkan link siswa.
+            </p>
+          </div>
+          <button type="button" onclick="exportStandaloneHtml()" class="px-5 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-semibold text-xs sm:text-sm shrink-0 shadow-sm transition inline-flex items-center justify-center gap-2">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path>
+            </svg>
+            <span>Unduh index.html Siap Online</span>
+          </button>
+        </div>
+
+        <!-- Pengaturan KKTP & Aturan Kelulusan -->
+        <div class="mt-6 pt-6 border-t border-slate-200 grid grid-cols-1 sm:grid-cols-3 gap-4 items-end">
+          <div>
+            <label for="inputKktp" class="block text-xs font-semibold text-slate-700 mb-1.5">
+              Nilai Minimal Kelulusan (KKTP)
+            </label>
+            <input type="number" id="inputKktp" min="0" max="100" value="75" onchange="updateSettings()" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-emerald-600">
+          </div>
+          <div>
+            <label for="selectRuleMode" class="block text-xs font-semibold text-slate-700 mb-1.5">
+              Penentuan Status Lulus / Tidak Lulus
+            </label>
+            <select id="selectRuleMode" onchange="updateSettings()" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-medium text-slate-800 bg-white focus:outline-none focus:ring-2 focus:ring-emerald-600">
+              <option value="auto_or_excel">Gunakan kolom Excel jika ada, selain itu Nilai Rapor ≥ KKTP</option>
+              <option value="rapor_only">Hitung otomatis: Nilai Rapor ≥ KKTP</option>
+              <option value="all_components">Semua nilai (Formatif, STS, PSAS, Rapor) ≥ KKTP</option>
+            </select>
+          </div>
+          <div class="flex gap-2">
+            <button type="button" onclick="restoreDemoData()" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 hover:bg-slate-100 text-xs font-semibold text-slate-700 transition">
+              Reset ke Data Contoh
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tabel Rekap Data Siswa yang Terbaca -->
+      <div class="bg-white rounded-3xl border border-slate-200 shadow-sm p-6 sm:p-8">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-5">
+          <div>
+            <h3 class="font-display font-bold text-lg text-slate-900">
+              Daftar Data Siswa Aktif (<span id="totalStudentsCount">34</span> Siswa)
+            </h3>
+            <p id="activeSourceLabel" class="text-xs text-slate-500">Sumber: Nilai_Bahasa_Indonesia_SMPN1MLB.xlsx</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <input type="text" id="filterTableInput" oninput="renderAdminTable()" placeholder="Cari nama / NSIS / kelas..." class="px-3.5 py-2 rounded-xl border border-slate-300 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-emerald-600">
+            <button type="button" onclick="copyPortalLink()" class="px-3.5 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-semibold transition">
+              Salin Link untuk Siswa
+            </button>
+          </div>
+        </div>
+
+        <div class="overflow-x-auto rounded-2xl border border-slate-200">
+          <table class="w-full text-left border-collapse text-xs sm:text-sm">
+            <thead>
+              <tr class="bg-slate-100 text-slate-700 font-semibold border-b border-slate-200">
+                <th class="py-3 px-3.5">NSIS / NISN</th>
+                <th class="py-3 px-3.5">Nama Siswa</th>
+                <th class="py-3 px-3.5">Kelas</th>
+                <th class="py-3 px-3 text-center">Formatif</th>
+                <th class="py-3 px-3 text-center">STS</th>
+                <th class="py-3 px-3 text-center">PSAS</th>
+                <th class="py-3 px-3 text-center">Rapor</th>
+                <th class="py-3 px-3.5">Status</th>
+                <th class="py-3 px-3.5 text-right">Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="adminTableBody" class="divide-y divide-slate-200"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Footer -->
+  <footer class="border-t border-slate-200 bg-white py-4 px-4 text-center text-xs text-slate-500 no-print">
+    © 2026 SMP Negeri 1 Malangbong • Portal Informasi Nilai Mata Pelajaran Bahasa Indonesia
+  </footer>
+
+  <!-- =======================================================================
+       JAVASCRIPT APPLICATION LOGIC
+  ======================================================================= -->
+  <script id="mainAppScript">
+    const STORAGE_KEY_STUDENTS = 'smpn1mlb_bindo_students_v1';
+    const STORAGE_KEY_META = 'smpn1mlb_bindo_meta_v1';
+
+    const DEMO_STUDENTS = [
+      {
+        nsis: '0114829101',
+        nama: 'Alya Putri Ramadhani',
+        kelas: 'IX-A',
+        formatif: 86,
+        sts: 84,
+        psas: 88,
+        rapor: 86,
+        keterangan: 'Sangat baik dalam memahami struktur dan kaidah kebahasaan teks laporan percobaan, pidato persuasif, serta terampil menyusun teks tanggapan secara runtut dan santun.',
+        statusManual: ''
+      },
+      {
+        nsis: '0114829102',
+        nama: 'Muhammad Rizki Fauzan',
+        kelas: 'IX-A',
+        formatif: 78,
+        sts: 76,
+        psas: 80,
+        rapor: 78,
+        keterangan: 'Baik dalam mengidentifikasi informasi eksplisit dan implisit pada teks cerita pendek serta mampu menyampaikan gagasan lisan dengan cukup percaya diri.',
+        statusManual: ''
+      },
+      {
+        nsis: '0114829103',
+        nama: 'Siti Nurhaliza',
+        kelas: 'IX-B',
+        formatif: 92,
+        sts: 90,
+        psas: 94,
+        rapor: 92,
+        keterangan: 'Sangat menonjol dalam keterampilan menyimak kritis, menganalisis unsur intrinsik karya sastra, dan menulis teks diskusi dengan argumen yang kuat serta EYD yang tepat.',
+        statusManual: ''
+      },
+      {
+        nsis: '0114829104',
+        nama: 'Dimas Pratama Nugraha',
+        kelas: 'IX-B',
+        formatif: 68,
+        sts: 64,
+        psas: 66,
+        rapor: 66,
+        keterangan: 'Perlu bimbingan dan pengayaan pada aspek menelaah struktur teks persuasi serta ketepatan penggunaan tanda baca dan ejaan dalam karangan tertulis.',
+        statusManual: ''
+      },
+      {
+        nsis: '0114829105',
+        nama: 'Nabila Zahra Aulia',
+        kelas: 'IX-C',
+        formatif: 82,
+        sts: 80,
+        psas: 83,
+        rapor: 82,
+        keterangan: 'Baik dalam menyimpulkan isi teks eksposisi dan tanggapan kritis, serta aktif berpartisipasi dalam kegiatan presentasi kelompok di kelas.',
+        statusManual: ''
+      },
+      {
+        nsis: '0114829106',
+        nama: 'Rendi Saputra',
+        kelas: 'IX-C',
+        formatif: 75,
+        sts: 75,
+        psas: 76,
+        rapor: 75,
+        keterangan: 'Cukup baik dalam memahami pokok-pokok isi bacaan dan menyusun ringkasan teks nonfiksi sesuai kriteria ketuntasan minimal yang ditetapkan.',
+        statusManual: ''
+      },
+      {
+        nsis: '0114829107',
+        nama: 'Intan Permata Sari',
+        kelas: 'VIII-A',
+        formatif: 89,
+        sts: 85,
+        psas: 87,
+        rapor: 87,
+        keterangan: 'Sangat baik dalam menelaah unsur-unsur berita, teks iklan, slogan, dan poster, serta mampu menulis teks eksplanasi secara logis dan sistematis.',
+        statusManual: ''
+      },
+      {
+        nsis: '0114829108',
+        nama: 'Fajar Sidik Permana',
+        kelas: 'VIII-B',
+        formatif: 70,
+        sts: 68,
+        psas: 71,
+        rapor: 70,
+        keterangan: 'Belum mencapai ketuntasan minimal pada kompetensi menulis teks ulasan dan membedakan kalimat fakta serta opini. Wajib mengikuti program remedial.',
+        statusManual: ''
+      },
+      {
+        nsis: '0114829109',
+        nama: 'Wulan Dari Oktaviani',
+        kelas: 'VII-A',
+        formatif: 84,
+        sts: 82,
+        psas: 85,
+        rapor: 84,
+        keterangan: 'Baik dalam mendeskripsikan objek secara rinci pada teks deskripsi dan menceritakan kembali isi teks fantasi dengan bahasa yang komunikatif.',
+        statusManual: ''
+      },
+      {
+        nsis: '0114829110',
+        nama: 'Galih Rakasiwi',
+        kelas: 'VII-B',
+        formatif: 79,
+        sts: 77,
+        psas: 81,
+        rapor: 79,
+        keterangan: 'Baik dalam mengidentifikasi ciri teks prosedur dan surat dinas/pribadi, serta menunjukkan perkembangan positif dalam kedisiplinan tugas.',
+        statusManual: ''
+      }
+    ];
+
+    let studentsData = [];
+    let appMeta = {
+      sourceName: 'Data Simulasi Contoh (10 Siswa)',
+      isCustomUpload: false,
+      isEmbeddedBuild: false,
+      kktp: 75,
+      ruleMode: 'auto_or_excel'
+    };
+    let currentSelectedStudent = null;
+
+    window.addEventListener('DOMContentLoaded', () => {
+      loadStateFromStorage();
+      syncUiWithState();
+      checkUrlQueryParams();
+    });
+
+    function loadStateFromStorage() {
+      // Prioritas 1: Data yang tertanam permanen saat guru mengekspor index.html
+      if (window.__EMBEDDED_PAYLOAD__ && Array.isArray(window.__EMBEDDED_PAYLOAD__.students) && window.__EMBEDDED_PAYLOAD__.students.length > 0) {
+        studentsData = window.__EMBEDDED_PAYLOAD__.students;
+        appMeta = {
+          ...appMeta,
+          ...(window.__EMBEDDED_PAYLOAD__.meta || {}),
+          isCustomUpload: true,
+          isEmbeddedBuild: true
+        };
+        return;
+      }
+
+      // Prioritas 2: Data tersimpan sementara di browser guru (localStorage)
+      try {
+        const savedStudents = localStorage.getItem(STORAGE_KEY_STUDENTS);
+        const savedMeta = localStorage.getItem(STORAGE_KEY_META);
+        if (savedStudents) {
+          const parsed = JSON.parse(savedStudents);
+          if (Array.isArray(parsed) && parsed.length > 0) {
+            studentsData = parsed;
+          }
+        }
+        if (savedMeta) {
+          appMeta = { ...appMeta, ...JSON.parse(savedMeta) };
+        }
+      } catch (e) {
+        console.warn('Gagal memuat localStorage:', e);
+      }
+
+      if (studentsData.length === 0) {
+        studentsData = [...DEMO_STUDENTS];
+      }
+    }
+
+    function saveStateToStorage() {
+      try {
+        localStorage.setItem(STORAGE_KEY_STUDENTS, JSON.stringify(studentsData));
+        localStorage.setItem(STORAGE_KEY_META, JSON.stringify(appMeta));
+      } catch (e) {
+        console.warn('Gagal menyimpan ke localStorage:', e);
+      }
+    }
+
+    function syncUiWithState() {
+      document.getElementById('inputKktp').value = appMeta.kktp;
+      document.getElementById('selectRuleMode').value = appMeta.ruleMode;
+      document.getElementById('displayKktpBadge').textContent = appMeta.kktp;
+      document.getElementById('totalStudentsCount').textContent = studentsData.length;
+      document.getElementById('activeSourceLabel').textContent = `Sumber: ${appMeta.sourceName}`;
+
+      const banner = document.getElementById('dataSourceBanner');
+      const quickSample = document.getElementById('quickSampleContainer');
+      const bannerActionBtn = document.getElementById('bannerActionBtn');
+
+      if (appMeta.isEmbeddedBuild) {
+        // Jika sudah terpublikasi online untuk siswa, sembunyikan banner kuning peringatan
+        banner.classList.add('hidden');
+        quickSample.innerHTML = `
+          <button type="button" onclick="copyPortalLink()" class="px-3 py-1.5 rounded-xl bg-emerald-50 text-emerald-800 border border-emerald-200 hover:bg-emerald-100 font-semibold transition inline-flex items-center gap-1.5">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
+            </svg>
+            Salin Link Portal Cek Nilai
+          </button>
+        `;
+      } else if (appMeta.isCustomUpload) {
+        banner.classList.remove('hidden');
+        banner.className = 'bg-emerald-50 border border-emerald-200 rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 no-print';
+        document.getElementById('bannerTitle').className = 'text-sm font-semibold text-emerald-900';
+        document.getElementById('bannerTitle').textContent = `Data Excel Terbaca: ${appMeta.sourceName} (${studentsData.length} Siswa)`;
+        document.getElementById('bannerSubtitle').className = 'text-xs text-emerald-700 mt-0.5';
+        document.getElementById('bannerSubtitle').innerHTML = 'Klik <strong>Unduh index.html Siap Online</strong> di menu <em>Import Excel / Data</em> sebelum mengunggah web ini ke internet.';
+        bannerActionBtn.className = 'px-3.5 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-semibold shrink-0 transition';
+        bannerActionBtn.textContent = 'Unduh index.html Siap Online';
+        bannerActionBtn.onclick = exportStandaloneHtml;
+
+        quickSample.innerHTML = `
+          <button type="button" onclick="copyPortalLink()" class="px-3 py-1.5 rounded-xl bg-emerald-50 text-emerald-800 border border-emerald-200 hover:bg-emerald-100 font-semibold transition inline-flex items-center gap-1.5">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
+            </svg>
+            Salin Link Portal untuk Dibagikan ke Siswa
+          </button>
+        `;
+      } else {
+        banner.classList.remove('hidden');
+        banner.className = 'bg-amber-50 border border-amber-200 rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 no-print';
+        document.getElementById('bannerTitle').className = 'text-sm font-semibold text-amber-900';
+        document.getElementById('bannerTitle').textContent = 'Menggunakan Data Simulasi Contoh (10 Siswa)';
+        document.getElementById('bannerSubtitle').className = 'text-xs text-amber-700 mt-0.5';
+        document.getElementById('bannerSubtitle').innerHTML = 'Unggah file <strong>Kroscek_SMPN1MLB.xlsx</strong> pada tab <em>Import Excel / Data</em> agar seluruh data siswa Anda langsung terbaca.';
+        bannerActionBtn.className = 'px-3.5 py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-semibold shrink-0 transition';
+        bannerActionBtn.textContent = 'Unggah File Excel Sekarang';
+        bannerActionBtn.onclick = () => switchView('guru');
+      }
+
+      renderAdminTable();
+    }
+
+    function checkUrlQueryParams() {
+      const params = new URLSearchParams(window.location.search);
+      const queryNsis = params.get('nsis') || params.get('nisn') || params.get('nis');
+      if (queryNsis) {
+        document.getElementById('inputNsis').value = queryNsis.trim();
+        lookupStudent(queryNsis.trim(), false);
+      }
+    }
+
+    function switchView(viewName) {
+      const viewSiswa = document.getElementById('viewSiswa');
+      const viewGuru = document.getElementById('viewGuru');
+      const btnSiswa = document.getElementById('btnModeSiswa');
+      const btnGuru = document.getElementById('btnModeGuru');
+
+      if (viewName === 'siswa') {
+        viewSiswa.classList.remove('hidden');
+        viewGuru.classList.add('hidden');
+        btnSiswa.className = 'px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all bg-emerald-700 text-white shadow-sm';
+        btnGuru.className = 'px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all bg-slate-100 text-slate-700 hover:bg-slate-200 flex items-center gap-1.5';
+      } else {
+        viewSiswa.classList.add('hidden');
+        viewGuru.classList.remove('hidden');
+        btnGuru.className = 'px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all bg-emerald-700 text-white shadow-sm flex items-center gap-1.5';
+        btnSiswa.className = 'px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all bg-slate-100 text-slate-700 hover:bg-slate-200';
+      }
+    }
+
+    // =========================================================================
+    // LOGIKA PENCARIAN & PERHITUNGAN KELULUSAN
+    // =========================================================================
+    function handleSearch(event) {
+      event.preventDefault();
+      const rawVal = document.getElementById('inputNsis').value.trim();
+      if (!rawVal) return;
+      lookupStudent(rawVal, true);
+    }
+
+    function quickLookup(nsisCode) {
+      document.getElementById('inputNsis').value = nsisCode;
+      lookupStudent(nsisCode, true);
+    }
+
+    function normalizeCode(code) {
+      return String(code || '').replace(/\s+/g, '').replace(/^0+/, '') || '0';
+    }
+
+    function lookupStudent(inputCode, updateUrl = true) {
+      const cleanInput = String(inputCode).trim().replace(/\s+/g, '');
+      const normalizedInput = normalizeCode(cleanInput);
+
+      let found = studentsData.find(s => String(s.nsis).trim().replace(/\s+/g, '') === cleanInput);
+      if (!found) {
+        found = studentsData.find(s => normalizeCode(s.nsis) === normalizedInput);
+      }
+
+      const resultCard = document.getElementById('resultCard');
+      const notFoundCard = document.getElementById('notFoundCard');
+
+      if (!found) {
+        currentSelectedStudent = null;
+        resultCard.classList.add('hidden');
+        notFoundCard.classList.remove('hidden');
+        document.getElementById('notFoundCode').textContent = cleanInput;
+        return;
+      }
+
+      currentSelectedStudent = found;
+      notFoundCard.classList.add('hidden');
+      resultCard.classList.remove('hidden');
+
+      if (updateUrl) {
+        try {
+          const url = new URL(window.location.href);
+          url.searchParams.set('nsis', found.nsis);
+          window.history.replaceState({}, '', url.toString());
+        } catch (e) {}
+      }
+
+      renderStudentReport(found);
+      resultCard.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+
+    function evaluatePassStatus(student) {
+      const kktp = Number(appMeta.kktp) || 75;
+      const mode = appMeta.ruleMode;
+
+      const manual = String(student.statusManual || '').trim().toUpperCase();
+      if (mode === 'auto_or_excel' && manual) {
+        if (manual.includes('TIDAK') || manual.includes('BELUM') || manual.includes('REMEDIAL') || manual === 'TL') {
+          return false;
+        }
+        if (manual.includes('LULUS') || manual.includes('TUNTAS') || manual === 'L') {
+          return true;
+        }
+      }
+
+      const f = Number(student.formatif) || 0;
+      const sts = Number(student.sts) || 0;
+      const psas = Number(student.psas) || 0;
+      const rapor = Number(student.rapor) || 0;
+
+      if (mode === 'all_components') {
+        return f >= kktp && sts >= kktp && psas >= kktp && rapor >= kktp;
+      }
+
+      return rapor >= kktp;
+    }
+
+    function getPredikat(score) {
+      const n = Number(score);
+      if (isNaN(n)) return '-';
+      if (n >= 90) return 'A (Sangat Baik)';
+      if (n >= 80) return 'B (Baik)';
+      if (n >= appMeta.kktp) return 'C (Cukup)';
+      return 'D (Perlu Bimbingan)';
+    }
+
+    function generateAutoDescription(student, isPassed) {
+      if (student.keterangan && String(student.keterangan).trim().length > 3) {
+        return String(student.keterangan).trim();
+      }
+      const rapor = Number(student.rapor) || 0;
+      if (rapor >= 90) {
+        return `Ananda ${student.nama} menunjukkan penguasaan yang sangat baik dalam seluruh capaian pembelajaran Bahasa Indonesia, meliputi menyimak kritis, membaca pemahaman, menelaah struktur serta kebahasaan teks, dan menyajikan gagasan secara lisan maupun tulis dengan sangat runtut.`;
+      }
+      if (rapor >= 80) {
+        return `Ananda ${student.nama} menunjukkan penguasaan yang baik dalam memahami isi bacaan, menganalisis unsur kebahasaan teks Bahasa Indonesia, serta mampu menyusun tulisan sesuai struktur yang dipelajari.`;
+      }
+      if (isPassed) {
+        return `Ananda ${student.nama} telah memenuhi Kriteria Ketercapaian Tujuan Pembelajaran (KKTP) pada mata pelajaran Bahasa Indonesia dalam memahami teks bacaan dan menyusun tugas keterampilan berbahasa.`;
+      }
+      return `Ananda ${student.nama} belum mencapai Kriteria Ketercapaian Tujuan Pembelajaran (KKTP ${appMeta.kktp}) pada mata pelajaran Bahasa Indonesia, khususnya dalam ketepatan memahami struktur teks dan kaidah kebahasaan, sehingga perlu mengikuti program perbaikan (remedial).`;
+    }
+
+    function renderStudentReport(student) {
+      const kktp = Number(appMeta.kktp) || 75;
+      const isPassed = evaluatePassStatus(student);
+
+      document.getElementById('resKktp').textContent = kktp;
+      document.getElementById('resNama').textContent = student.nama || '-';
+      document.getElementById('resNsis').textContent = student.nsis || '-';
+      document.getElementById('resKelas').textContent = student.kelas || '-';
+
+      const f = formatNumberScore(student.formatif);
+      const sts = formatNumberScore(student.sts);
+      const psas = formatNumberScore(student.psas);
+      const rapor = formatNumberScore(student.rapor);
+
+      document.getElementById('valFormatif').textContent = f;
+      document.getElementById('valSts').textContent = sts;
+      document.getElementById('valPsas').textContent = psas;
+      document.getElementById('valRapor').textContent = rapor;
+
+      document.getElementById('predFormatif').textContent = getPredikat(student.formatif);
+      document.getElementById('predSts').textContent = getPredikat(student.sts);
+      document.getElementById('predPsas').textContent = getPredikat(student.psas);
+      document.getElementById('predRapor').textContent = getPredikat(student.rapor);
+
+      document.getElementById('barFormatif').style.width = `${clampScore(student.formatif)}%`;
+      document.getElementById('barSts').style.width = `${clampScore(student.sts)}%`;
+      document.getElementById('barPsas').style.width = `${clampScore(student.psas)}%`;
+      document.getElementById('barRapor').style.width = `${clampScore(student.rapor)}%`;
+
+      const statusBanner = document.getElementById('statusBanner');
+      const statusIconBox = document.getElementById('statusIconBox');
+      const statusHeading = document.getElementById('statusHeading');
+      const statusBadgePill = document.getElementById('statusBadgePill');
+      const raporCardBox = document.getElementById('raporCardBox');
+
+      if (isPassed) {
+        statusBanner.className = 'px-6 py-4 sm:px-8 border-b border-emerald-200 bg-emerald-50 text-emerald-950 flex flex-col sm:flex-row sm:items-center justify-between gap-3';
+        statusIconBox.className = 'w-12 h-12 rounded-2xl bg-emerald-600 text-white flex items-center justify-center shrink-0 shadow-sm';
+        statusIconBox.innerHTML = `
+          <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+          </svg>
+        `;
+        statusHeading.textContent = 'DINYATAKAN LULUS';
+        statusHeading.className = 'font-display text-xl sm:text-2xl font-extrabold tracking-tight text-emerald-800';
+        statusBadgePill.textContent = 'TUNTAS / MEMENUHI KKTP';
+        statusBadgePill.className = 'px-4 py-1.5 rounded-full text-xs font-bold uppercase tracking-wide bg-emerald-700 text-white self-start sm:self-center';
+
+        raporCardBox.className = 'rounded-2xl border-2 border-emerald-600 p-4 bg-emerald-50/40 flex flex-col justify-between';
+        document.getElementById('predRapor').className = 'px-2 py-0.5 rounded-md text-xs font-bold bg-emerald-700 text-white';
+        document.getElementById('valRapor').className = 'font-display text-4xl font-extrabold text-emerald-900';
+        document.getElementById('barRapor').className = 'h-full bg-emerald-600 rounded-full transition-all duration-500';
+      } else {
+        statusBanner.className = 'px-6 py-4 sm:px-8 border-b border-rose-200 bg-rose-50 text-rose-950 flex flex-col sm:flex-row sm:items-center justify-between gap-3';
+        statusIconBox.className = 'w-12 h-12 rounded-2xl bg-rose-600 text-white flex items-center justify-center shrink-0 shadow-sm';
+        statusIconBox.innerHTML = `
+          <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        `;
+        statusHeading.textContent = 'DINYATAKAN TIDAK LULUS';
+        statusHeading.className = 'font-display text-xl sm:text-2xl font-extrabold tracking-tight text-rose-800';
+        statusBadgePill.textContent = 'BELUM TUNTAS / PERLU REMEDIAL';
+        statusBadgePill.className = 'px-4 py-1.5 rounded-full text-xs font-bold uppercase tracking-wide bg-rose-700 text-white self-start sm:self-center';
+
+        raporCardBox.className = 'rounded-2xl border-2 border-rose-500 p-4 bg-rose-50/40 flex flex-col justify-between';
+        document.getElementById('predRapor').className = 'px-2 py-0.5 rounded-md text-xs font-bold bg-rose-700 text-white';
+        document.getElementById('valRapor').className = 'font-display text-4xl font-extrabold text-rose-900';
+        document.getElementById('barRapor').className = 'h-full bg-rose-600 rounded-full transition-all duration-500';
+      }
+
+      document.getElementById('resKeterangan').textContent = generateAutoDescription(student, isPassed);
+
+      const selisih = (Number(student.rapor) || 0) - kktp;
+      if (isPassed) {
+        document.getElementById('resCatatanTambahan').innerHTML = `
+          <span class="font-semibold text-emerald-700">Catatan Evaluasi:</span> Nilai Rapor Anda (<strong>${rapor}</strong>) telah melampaui batas KKTP (${kktp}) dengan selisih <strong>+${selisih.toFixed(0)} poin</strong>. Pertahankan prestasi belajar Anda.
+        `;
+      } else {
+        document.getElementById('resCatatanTambahan').innerHTML = `
+          <span class="font-semibold text-rose-700">Catatan Tindak Lanjut:</span> Nilai Rapor Anda (<strong>${rapor}</strong>) masih kurang <strong>${Math.abs(selisih).toFixed(0)} poin</strong> dari batas KKTP (${kktp}). Silakan segera menghubungi guru mata pelajaran Bahasa Indonesia untuk jadwal bimbingan dan remedial.
+        `;
+      }
+    }
+
+    function formatNumberScore(val) {
+      const n = Number(val);
+      if (isNaN(n)) return '-';
+      return Number.isInteger(n) ? n : n.toFixed(1);
+    }
+
+    function clampScore(val) {
+      const n = Number(val);
+      if (isNaN(n)) return 0;
+      return Math.max(0, Math.min(100, n));
+    }
+
+    function resetSearch() {
+      currentSelectedStudent = null;
+      document.getElementById('inputNsis').value = '';
+      document.getElementById('resultCard').classList.add('hidden');
+      document.getElementById('notFoundCard').classList.add('hidden');
+      document.getElementById('inputNsis').focus();
+      try {
+        const url = new URL(window.location.href);
+        url.searchParams.delete('nsis');
+        window.history.replaceState({}, '', url.toString());
+      } catch (e) {}
+    }
+
+    // =========================================================================
+    // PARSER FILE EXCEL (Kroscek_SMPN1MLB.xlsx)
+    // =========================================================================
+    function handleExcelUpload(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = function (e) {
+        try {
+          const data = new Uint8Array(e.target.result);
+          const workbook = XLSX.read(data, { type: 'array' });
+
+          let allParsedStudents = [];
+
+          workbook.SheetNames.forEach((sheetName) => {
+            const sheet = workbook.Sheets[sheetName];
+            const rows = XLSX.utils.sheet_to_json(sheet, { header: 1, defval: '' });
+            const parsedFromSheet = parseSheetRows(rows, sheetName);
+            allParsedStudents = allParsedStudents.concat(parsedFromSheet);
+          });
+
+          if (allParsedStudents.length === 0) {
+            showToast('Tidak ditemukan baris data siswa yang valid pada file Excel tersebut. Pastikan terdapat kolom NSIS/NISN dan Nilai.', 'error');
+            return;
+          }
+
+          studentsData = allParsedStudents;
+          appMeta.sourceName = file.name;
+          appMeta.isCustomUpload = true;
+          appMeta.isEmbeddedBuild = false;
+          saveStateToStorage();
+          syncUiWithState();
+
+          showToast(`Berhasil mengimpor ${allParsedStudents.length} data siswa! Sekarang klik "Unduh index.html Siap Online".`, 'success');
+        } catch (err) {
+          console.error(err);
+          showToast('Terjadi kesalahan saat membaca file Excel. Pastikan file tidak rusak atau terproteksi password.', 'error');
+        }
+      };
+      reader.readAsArrayBuffer(file);
+    }
+
+    function parseSheetRows(rows, sheetName) {
+      if (!rows || rows.length < 2) return [];
+
+      let headerRowIndex = -1;
+      let colMap = {
+        nsis: -1,
+        nama: -1,
+        kelas: -1,
+        formatif: -1,
+        sts: -1,
+        psas: -1,
+        rapor: -1,
+        keterangan: -1,
+        status: -1
+      };
+
+      for (let r = 0; r < Math.min(15, rows.length); r++) {
+        const row = rows[r].map(cell => String(cell || '').trim().toLowerCase());
+        const foundNsis = row.findIndex(c =>
+          c === 'nsis' || c === 'nisn' || c === 'nis' || c.includes('nsis') || c.includes('nisn') || c.includes('no induk') || c.includes('nomor induk')
+        );
+        const foundNama = row.findIndex(c =>
+          c === 'nama' || c.includes('nama siswa') || c.includes('nama lengkap') || c.includes('peserta didik')
+        );
+
+        if (foundNsis !== -1 || foundNama !== -1) {
+          headerRowIndex = r;
+          colMap.nsis = foundNsis;
+          colMap.nama = foundNama;
+
+          row.forEach((cell, idx) => {
+            if (colMap.kelas === -1 && (cell === 'kelas' || cell.includes('rombel') || cell.includes('kls'))) {
+              colMap.kelas = idx;
+            }
+            if (colMap.formatif === -1 && (cell.includes('formatif') || cell === 'nf' || cell === 'n. formatif' || cell === 'harian')) {
+              colMap.formatif = idx;
+            }
+            if (colMap.sts === -1 && (cell.includes('sts') || cell.includes('pts') || cell.includes('tengah semester'))) {
+              colMap.sts = idx;
+            }
+            if (colMap.psas === -1 && (cell.includes('psas') || cell.includes('sas') || cell.includes('pas') || cell.includes('akhir semester'))) {
+              colMap.psas = idx;
+            }
+            if (colMap.rapor === -1 && (cell.includes('rapor') || cell.includes('raport') || cell === 'na' || cell.includes('nilai akhir') || cell.includes('rata'))) {
+              colMap.rapor = idx;
+            }
+            if (colMap.keterangan === -1 && (cell.includes('keterangan') || cell.includes('deskripsi') || cell.includes('capaian') || cell.includes('catatan'))) {
+              colMap.keterangan = idx;
+            }
+            if (colMap.status === -1 && (cell.includes('status') || cell.includes('lulus') || cell.includes('kelulusan') || cell.includes('ketuntasan') || cell.includes('predikat'))) {
+              colMap.status = idx;
+            }
+          });
+          break;
+        }
+      }
+
+      if (headerRowIndex === -1) return [];
+
+      const extracted = [];
+      for (let r = headerRowIndex + 1; r < rows.length; r++) {
+        const row = rows[r];
+        if (!row || row.length === 0) continue;
+
+        const rawNsis = colMap.nsis !== -1 ? String(row[colMap.nsis] || '').trim() : '';
+        const rawNama = colMap.nama !== -1 ? String(row[colMap.nama] || '').trim() : '';
+
+        if (!rawNsis && !rawNama) continue;
+        if (rawNsis.toLowerCase() === 'nsis' || rawNsis.toLowerCase() === 'nisn') continue;
+
+        const parseNum = (idx) => {
+          if (idx === -1) return 0;
+          const v = String(row[idx] || '').replace(',', '.').trim();
+          const num = parseFloat(v);
+          return isNaN(num) ? 0 : Math.round(num * 10) / 10;
+        };
+
+        const formatif = parseNum(colMap.formatif);
+        const sts = parseNum(colMap.sts);
+        const psas = parseNum(colMap.psas);
+        let rapor = parseNum(colMap.rapor);
+
+        if (rapor === 0 && (formatif > 0 || sts > 0 || psas > 0)) {
+          const validScores = [formatif, sts, psas].filter(x => x > 0);
+          rapor = Math.round((validScores.reduce((a, b) => a + b, 0) / validScores.length) * 10) / 10;
+        }
+
+        const kelasVal = colMap.kelas !== -1 && String(row[colMap.kelas] || '').trim()
+          ? String(row[colMap.kelas]).trim()
+          : sheetName;
+
+        extracted.push({
+          nsis: rawNsis || `ID-${r}`,
+          nama: rawNama || `Siswa ${r}`,
+          kelas: kelasVal,
+          formatif,
+          sts,
+          psas,
+          rapor,
+          keterangan: colMap.keterangan !== -1 ? String(row[colMap.keterangan] || '').trim() : '',
+          statusManual: colMap.status !== -1 ? String(row[colMap.status] || '').trim() : ''
+        });
+      }
+
+      return extracted;
+    }
+
+    // =========================================================================
+    // EKSPOR FILE HTML MANDIRI (DATA TERTANAM PERMANEN UNTUK HOSTING)
+    // =========================================================================
+    function exportStandaloneHtml() {
+      try {
+        const clone = document.documentElement.cloneNode(true);
+
+        // Bersihkan style runtime yang disuntikkan Tailwind CDN agar ukuran file tetap ramping
+        clone.querySelectorAll('head style').forEach((styleEl) => {
+          if (styleEl.id !== 'printStyles') {
+            styleEl.remove();
+          }
+        });
+
+        // Hapus payload lama jika ada
+        const oldPayload = clone.querySelector('#embeddedPayload');
+        if (oldPayload) oldPayload.remove();
+
+        // Reset tampilan dinamis pada clone agar saat dibuka siswa dalam kondisi awal bersih
+        const toastEl = clone.querySelector('#toastContainer');
+        if (toastEl) toastEl.innerHTML = '';
+
+        const tbodyEl = clone.querySelector('#adminTableBody');
+        if (tbodyEl) tbodyEl.innerHTML = '';
+
+        const resCardEl = clone.querySelector('#resultCard');
+        if (resCardEl) resCardEl.classList.add('hidden');
+
+        const nfCardEl = clone.querySelector('#notFoundCard');
+        if (nfCardEl) nfCardEl.classList.add('hidden');
+
+        const inputNsisEl = clone.querySelector('#inputNsis');
+        if (inputNsisEl) inputNsisEl.setAttribute('value', '');
+
+        const viewSiswaEl = clone.querySelector('#viewSiswa');
+        const viewGuruEl = clone.querySelector('#viewGuru');
+        if (viewSiswaEl) viewSiswaEl.classList.remove('hidden');
+        if (viewGuruEl) viewGuruEl.classList.add('hidden');
+
+        // Suntikkan payload JSON seluruh siswa ke dalam <head>
+        const payloadObj = {
+          students: studentsData,
+          meta: {
+            ...appMeta,
+            isCustomUpload: true,
+            isEmbeddedBuild: true
+          }
+        };
+        const safeJson = JSON.stringify(payloadObj).replace(/<\/script>/gi, '<\\/script>');
+        const payloadScript = document.createElement('script');
+        payloadScript.id = 'embeddedPayload';
+        payloadScript.textContent = `window.__EMBEDDED_PAYLOAD__ = ${safeJson};`;
+        clone.querySelector('head').appendChild(payloadScript);
+
+        const finalHtml = '<!DOCTYPE html>\n' + clone.outerHTML;
+        const blob = new Blob([finalHtml], { type: 'text/html;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'index.html';
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+
+        showToast(`File index.html (${studentsData.length} siswa) berhasil diunduh! Siap diunggah ke Netlify / GitHub Pages.`, 'success');
+      } catch (err) {
+        console.error(err);
+        showToast('Gagal membuat file index.html siap online.', 'error');
+      }
+    }
+
+    // =========================================================================
+    // PENGATURAN & TABEL ADMIN
+    // =========================================================================
+    function updateSettings() {
+      const newKktp = Number(document.getElementById('inputKktp').value);
+      const newRule = document.getElementById('selectRuleMode').value;
+
+      if (!isNaN(newKktp) && newKktp >= 0 && newKktp <= 100) {
+        appMeta.kktp = newKktp;
+      }
+      appMeta.ruleMode = newRule;
+
+      saveStateToStorage();
+      syncUiWithState();
+      if (currentSelectedStudent) {
+        renderStudentReport(currentSelectedStudent);
+      }
+      showToast('Pengaturan KKTP & kelulusan diperbarui.', 'success');
+    }
+
+    function restoreDemoData() {
+      studentsData = [...DEMO_STUDENTS];
+      appMeta.sourceName = 'Data Simulasi Contoh (10 Siswa)';
+      appMeta.isCustomUpload = false;
+      appMeta.isEmbeddedBuild = false;
+      window.__EMBEDDED_PAYLOAD__ = null;
+      saveStateToStorage();
+      syncUiWithState();
+      resetSearch();
+      showToast('Data dikembalikan ke data simulasi contoh.', 'success');
+    }
+
+    function renderAdminTable() {
+      const tbody = document.getElementById('adminTableBody');
+      const keyword = (document.getElementById('filterTableInput')?.value || '').toLowerCase().trim();
+
+      const filtered = studentsData.filter(s =>
+        String(s.nsis).toLowerCase().includes(keyword) ||
+        String(s.nama).toLowerCase().includes(keyword) ||
+        String(s.kelas).toLowerCase().includes(keyword)
+      );
+
+      if (filtered.length === 0) {
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="9" class="py-8 text-center text-slate-500 text-sm">
+              Tidak ada data siswa yang cocok dengan pencarian Anda.
+            </td>
+          </tr>
+        `;
+        return;
+      }
+
+      tbody.innerHTML = filtered.map((s) => {
+        const passed = evaluatePassStatus(s);
+        const badgeClass = passed
+          ? 'bg-emerald-100 text-emerald-800 border-emerald-200'
+          : 'bg-rose-100 text-rose-800 border-rose-200';
+        const badgeText = passed ? 'LULUS' : 'TIDAK LULUS';
+
+        return `
+          <tr class="hover:bg-slate-50 transition">
+            <td class="py-3 px-3.5 font-mono font-semibold text-slate-800">${escapeHtml(s.nsis)}</td>
+            <td class="py-3 px-3.5 font-semibold text-slate-900">${escapeHtml(s.nama)}</td>
+            <td class="py-3 px-3.5 text-slate-600">${escapeHtml(s.kelas)}</td>
+            <td class="py-3 px-3 text-center font-medium">${formatNumberScore(s.formatif)}</td>
+            <td class="py-3 px-3 text-center font-medium">${formatNumberScore(s.sts)}</td>
+            <td class="py-3 px-3 text-center font-medium">${formatNumberScore(s.psas)}</td>
+            <td class="py-3 px-3 text-center font-bold text-slate-900">${formatNumberScore(s.rapor)}</td>
+            <td class="py-3 px-3.5">
+              <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold border ${badgeClass}">
+                ${badgeText}
+              </span>
+            </td>
+            <td class="py-3 px-3.5 text-right whitespace-nowrap space-x-1.5">
+              <button
+                type="button"
+                onclick="previewStudentFromAdmin('${escapeAttr(s.nsis)}')"
+                class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition"
+              >
+                Lihat
+              </button>
+              <button
+                type="button"
+                onclick="copyStudentDirectLink('${escapeAttr(s.nsis)}')"
+                class="px-2.5 py-1 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700 text-xs font-semibold transition"
+              >
+                Salin Link
+              </button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function previewStudentFromAdmin(nsis) {
+      switchView('siswa');
+      quickLookup(nsis);
+    }
+
+    function downloadTemplateExcel() {
+      const wsData = [
+        ['NSIS', 'Nama Siswa', 'Kelas', 'Nilai Formatif', 'Nilai STS', 'Nilai PSAS', 'Nilai Rapor', 'Keterangan', 'Status Kelulusan'],
+        ['0114829101', 'Alya Putri Ramadhani', 'IX-A', 86, 84, 88, 86, 'Sangat baik dalam memahami struktur dan kaidah kebahasaan teks laporan percobaan serta pidato persuasif.', 'LULUS'],
+        ['0114829104', 'Dimas Pratama Nugraha', 'IX-B', 68, 64, 66, 66, 'Perlu bimbingan dan remedial pada kompetensi menelaah struktur teks persuasi dan kaidah ejaan.', 'TIDAK LULUS']
+      ];
+      const wb = XLSX.utils.book_new();
+      const ws = XLSX.utils.aoa_to_sheet(wsData);
+      XLSX.utils.book_append_sheet(wb, ws, 'Bahasa_Indonesia');
+      XLSX.writeFile(wb, 'Template_Nilai_Bahasa_Indonesia_SMPN1MLB.xlsx');
+    }
+
+    // =========================================================================
+    // CLIPBOARD & TOAST HELPER
+    // =========================================================================
+    function copyTextSafe(text) {
+      const textarea = document.createElement('textarea');
+      textarea.value = text;
+      textarea.style.position = 'fixed';
+      textarea.style.opacity = '0';
+      document.body.appendChild(textarea);
+      textarea.select();
+      try {
+        document.execCommand('copy');
+      } catch (err) {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).catch(() => {});
+        }
+      }
+      document.body.removeChild(textarea);
+    }
+
+    function copyPortalLink() {
+      const baseUrl = window.location.href.split('?')[0];
+      copyTextSafe(baseUrl);
+      showToast('Tautan portal cek nilai berhasil disalin! Silakan bagikan kepada siswa.', 'success');
+    }
+
+    function copyCurrentStudentLink() {
+      if (!currentSelectedStudent) return;
+      copyStudentDirectLink(currentSelectedStudent.nsis);
+    }
+
+    function copyStudentDirectLink(nsis) {
+      const baseUrl = window.location.href.split('?')[0];
+      const directUrl = `${baseUrl}?nsis=${encodeURIComponent(nsis)}`;
+      copyTextSafe(directUrl);
+      showToast(`Link langsung untuk NSIS ${nsis} berhasil disalin!`, 'success');
+    }
+
+    function showToast(message, type = 'success') {
+      const container = document.getElementById('toastContainer');
+      const toast = document.createElement('div');
+      const bgClass = type === 'error'
+        ? 'bg-rose-800 text-white border-rose-700'
+        : 'bg-slate-900 text-white border-slate-700';
+
+      toast.className = `${bgClass} border rounded-2xl px-4 py-3 shadow-lg text-xs sm:text-sm font-medium flex items-center justify-between gap-3 pointer-events-auto transition-all duration-300`;
+      toast.innerHTML = `
+        <span>${escapeHtml(message)}</span>
+        <button type="button" onclick="this.parentElement.remove()" class="text-white/70 hover:text-white font-bold px-1">✕</button>
+      `;
+      container.appendChild(toast);
+
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        setTimeout(() => toast.remove(), 300);
+      }, 4500);
+    }
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function escapeAttr(str) {
+      return String(str || '').replace(/'/g, "\\'");
+    }
+  </script>
+
+</body></html>
